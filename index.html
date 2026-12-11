@@ -198,6 +198,104 @@ button:disabled{cursor:default}
 @media(prefers-reduced-motion:reduce){
  *{animation:none!important}
 }
+
+/* PORTAL MAGICO CON GUARDIAN */
+
+#login {
+ position: relative;
+ width: 100%;
+ max-width: 850px;
+ aspect-ratio: 1169 / 1279;
+ margin: 0 auto;
+ padding: 0;
+ background: url('portal.jpg') center / 100% 100% no-repeat;
+ border: none;
+ border-radius: 20px;
+ box-shadow: 0 0 60px #36ff7440;
+ container-type: inline-size;
+}
+
+#login .portal,
+#login > .subtitle,
+#login > h2,
+#login > p:not(#loginError) {
+ display: none;
+}
+
+#loginForm {
+ position: absolute;
+ top: 44%;
+ left: 29%;
+ width: 42%;
+ z-index: 2;
+}
+
+#loginForm input {
+ width: 100%;
+ padding: 2cqw;
+ margin: 1.5cqw auto;
+ background: #061b10e8;
+ border: 1px solid #d9b675;
+ color: #fff;
+ font-size: max(12px, 2.2cqw);
+ box-shadow: 0 0 15px #00ff4433;
+}
+
+#loginButton {
+ width: 100%;
+ padding: 2cqw 1cqw;
+ font-size: max(12px, 2.3cqw);
+ font-weight: bold;
+ box-shadow: 0 0 20px #e7c77e66;
+}
+
+#loginError {
+ position: absolute;
+ top: 68%;
+ left: 27%;
+ width: 46%;
+ font-size: max(12px, 2cqw);
+ z-index: 3;
+}
+
+#login::before {
+ content: "";
+ position: absolute;
+ top: 33%;
+ left: 25%;
+ width: 50%;
+ height: 46%;
+ border-radius: 48%;
+ background: radial-gradient(
+ ellipse,
+ transparent 35%,
+ #00ff5533 85%
+ );
+ animation: portalEnergy 3s infinite alternate;
+ pointer-events: none;
+}
+
+@keyframes portalEnergy {
+ from {
+  opacity: .2;
+  filter: brightness(1);
+ }
+ to {
+  opacity: .9;
+  filter: brightness(1.5);
+ }
+}
+
+.floki, .bebe {
+ z-index: 10;
+}
+
+@media(prefers-reduced-motion:reduce){
+ #login::before {
+  animation: none;
+ }
+}
+
 </style>
 </head>
 
