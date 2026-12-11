@@ -115,22 +115,18 @@ input{
  from{transform:translateY(20px);opacity:.2}
  to{transform:translateY(-50px);opacity:1}
 }
-.floki{
- position:fixed;
- bottom:15px;
- font-size:50px;
- animation:walk 12s infinite alternate ease-in-out;
- pointer-events:none;
-}
-.bebe{
- position:fixed;
- bottom:90px;
- right:10%;
- font-size:40px;
- filter:drop-shadow(0 0 18px orange);
- animation:bounce 1.8s infinite alternate;
- pointer-events:none;
-}
+
+<div class="floki">
+  <img src="floki.png" alt="Floki"
+       style="width:140px;max-width:25vw;">
+</div>
+
+<div class="bebe">
+  <img src="bebe.jpeg" alt="La bebé"
+       style="width:95px;max-width:20vw;
+       border-radius:25px;">
+</div>
+
 @keyframes walk{
  from{left:3%}
  to{left:80%}
