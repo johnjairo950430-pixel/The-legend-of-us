@@ -328,6 +328,37 @@ main{max-width:1120px;padding:24px 16px 160px}
   <p>Nuestra próxima misión será
   vivir esta aventura juntos.</p>
 
+<hr style="margin:30px 0; opacity:0.3;">
+
+<h2>✦ Un recuerdo de nuestra aventura ✦</h2>
+
+<p>No todos los tesoros se guardan en cofres.
+Algunos se guardan en fotografías.</p>
+
+<p>Cuando hayamos vivido esta aventura juntos,
+sube una fotografía de nuestro recuerdo.</p>
+
+<form id="photoForm" onsubmit="uploadEvidence(event)">
+
+  <input type="file"
+    id="evidencePhoto"
+    accept="image/jpeg,image/png,image/webp"
+    required>
+
+  <br><br>
+
+  <button class="gold" type="submit">
+    Guardar nuestro recuerdo
+  </button>
+
+</form>
+
+<p id="photoStatus" role="status"></p>
+
+<p id="nextChapterStatus">
+  🔒 Siguiente capítulo bloqueado
+</p>
+
  </div>
 
 </section>
@@ -398,14 +429,91 @@ function resetChapter(){
  render();
 }
 
-function enter(user){
- currentUser=user;
- resetChapter();
- hide("login");
- hide("chapter");
- show("welcome");
- show("logoutButton");
+
+async function enter(user) {
+
+  currentUser = user;
+  resetChapter();
+
+  hide("login");
+  hide("chapter");
+  hide("welcome");
+  show("logoutButton");
+
+  show("photoForm");
+
+  document.getElementById("photoForm").reset();
+
+  document.getElementById("photoStatus").textContent = "";
+
+  document.getElementById("nextChapterStatus").textContent =
+    "🔒 Siguiente capítulo bloqueado";
+
+  try {
+
+    const { data, error } = await db
+      .from("adventure_progress")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("chapter", 1)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (currentUser?.id !== user.id) return;
+
+    if (data) {
+
+      chosen = data.chosen_chest - 1;
+
+      render();
+
+      if (data.unlocked) {
+
+        hide("challenge");
+        show("reward");
+
+        document.querySelector(".chest.selected")
+          ?.classList.add("opened");
+
+        document.getElementById("rewardTitle")
+          .textContent = titles[chosen];
+
+        document.getElementById("rewardText")
+          .textContent = rewards[chosen];
+
+      } else {
+
+        show("challenge");
+
+      }
+
+      if (data.completed) {
+
+        hide("photoForm");
+
+        document.getElementById("photoStatus").textContent =
+          "❤️ Nuestro recuerdo está guardado.";
+
+        document.getElementById("nextChapterStatus").textContent =
+          "✦ Misión completada. Tu próxima aventura te espera.";
+
+      }
+
+    }
+
+    show("welcome");
+
+  } catch (error) {
+
+    console.error(error);
+
+    alert("No se pudo recuperar tu aventura. Recarga la página para intentarlo nuevamente.");
+
+  }
+
 }
+
 
 document.getElementById("loginForm")
 .addEventListener("submit",async function(event){
@@ -624,6 +732,83 @@ async function unlock(event){
   } finally {
 
     unlocking = false;
+
+  }
+
+}
+
+async function uploadEvidence(event) {
+
+  event.preventDefault();
+
+  if (!currentUser || chosen === -1) return;
+
+  const form = document.getElementById("photoForm");
+  const file = document.getElementById("evidencePhoto").files[0];
+  const status = document.getElementById("photoStatus");
+  const button = form.querySelector("button");
+
+  if (!file || button.disabled) return;
+
+  const extensions = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  };
+
+  if (!extensions[file.type]) {
+    status.textContent = "Selecciona una fotografía válida.";
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    status.textContent = "La fotografía debe pesar menos de 10 MB.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Guardando nuestro recuerdo...";
+
+  try {
+
+    const path = currentUser.id + "/chapter-1/" +
+      crypto.randomUUID() + "." + extensions[file.type];
+
+    const { error: uploadError } = await db.storage
+      .from("adventure-photos")
+      .upload(path, file);
+
+    if (uploadError) throw uploadError;
+
+    const { data, error } = await db.rpc("complete_chapter", {
+      p_chapter: 1,
+      p_photo_path: path
+    });
+
+    if (error) throw error;
+
+    if (data !== true) {
+      throw new Error("No se pudo completar el capítulo.");
+    }
+
+    hide("photoForm");
+
+    status.textContent =
+      "❤️ Nuestro recuerdo ha sido guardado para siempre en nuestra aventura.";
+
+    document.getElementById("nextChapterStatus").textContent =
+      "✦ Misión completada. Tu próxima aventura te espera cuando llegue su fecha.";
+
+  } catch (error) {
+
+    status.textContent =
+      "No se pudo completar el proceso. Inténtalo nuevamente.";
+
+    console.error(error);
+
+  } finally {
+
+    button.disabled = false;
 
   }
 
