@@ -341,9 +341,11 @@ sube una fotografía de nuestro recuerdo.</p>
 <form id="photoForm" onsubmit="uploadEvidence(event)">
 
   <input type="file"
-    id="evidencePhoto"
-    accept="image/jpeg,image/png,image/webp"
-    required>
+  id="evidencePhoto"
+  accept="image/jpeg,image/png,image/webp"
+  multiple
+  required>
+   
 
   <br><br>
 
@@ -354,7 +356,22 @@ sube una fotografía de nuestro recuerdo.</p>
 </form>
 
 <p id="photoStatus" role="status"></p>
+<div id="memoryAlbum" style="margin-top:30px;">
 
+    <h2>✦ Nuestro álbum de aventuras ✦</h2>
+
+    <p>Cada fotografía guarda un pedacito
+    de nuestra historia.</p>
+
+    <p id="photoCount">0 recuerdos guardados</p>
+
+    <div id="photoGallery"
+        style="display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+        gap:15px;">
+    </div>
+
+</div>
 <p id="nextChapterStatus">
   🔒 Siguiente capítulo bloqueado
 </p>
@@ -490,7 +507,8 @@ async function enter(user) {
 
       if (data.completed) {
 
-        hide("photoForm");
+        show("photoForm");
+await loadPhotoGallery();
 
         document.getElementById("photoStatus").textContent =
           "❤️ Nuestro recuerdo está guardado.";
@@ -738,82 +756,175 @@ async function unlock(event){
 }
 
 async function uploadEvidence(event) {
+    event.preventDefault();
 
-  event.preventDefault();
+    if (!currentUser || chosen === -1) return;
 
-  if (!currentUser || chosen === -1) return;
+    const form = document.getElementById("photoForm");
+    const files = Array.from(
+        document.getElementById("evidencePhoto").files
+    );
+    const status = document.getElementById("photoStatus");
+    const button = form.querySelector("button");
 
-  const form = document.getElementById("photoForm");
-  const file = document.getElementById("evidencePhoto").files[0];
-  const status = document.getElementById("photoStatus");
-  const button = form.querySelector("button");
+    if (!files.length || button.disabled) return;
 
-  if (!file || button.disabled) return;
+    const extensions = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp"
+    };
 
-  const extensions = {
-    "image/jpeg": "jpg",
-    "image/png": "png",
-    "image/webp": "webp"
-  };
+    for (const file of files) {
+        if (!extensions[file.type]) {
+            status.textContent = "Selecciona fotografías válidas.";
+            return;
+        }
 
-  if (!extensions[file.type]) {
-    status.textContent = "Selecciona una fotografía válida.";
-    return;
-  }
-
-  if (file.size > 10 * 1024 * 1024) {
-    status.textContent = "La fotografía debe pesar menos de 10 MB.";
-    return;
-  }
-
-  button.disabled = true;
-  status.textContent = "Guardando nuestro recuerdo...";
-
-  try {
-
-    const path = currentUser.id + "/chapter-1/" +
-      crypto.randomUUID() + "." + extensions[file.type];
-
-    const { error: uploadError } = await db.storage
-      .from("adventure-photos")
-      .upload(path, file);
-
-    if (uploadError) throw uploadError;
-
-    const { data, error } = await db.rpc("complete_chapter", {
-      p_chapter: 1,
-      p_photo_path: path
-    });
-
-    if (error) throw error;
-
-    if (data !== true) {
-      throw new Error("No se pudo completar el capítulo.");
+        if (file.size > 10 * 1024 * 1024) {
+            status.textContent = "Cada fotografía debe pesar menos de 10 MB.";
+            return;
+        }
     }
 
-    hide("photoForm");
+    button.disabled = true;
+    status.textContent = "Guardando nuestros recuerdos...";
 
-    status.textContent =
-      "❤️ Nuestro recuerdo ha sido guardado para siempre en nuestra aventura.";
+    let saved = 0;
 
-    document.getElementById("nextChapterStatus").textContent =
-      "✦ Misión completada. Tu próxima aventura te espera cuando llegue su fecha.";
+    try {
+        const { data: progress, error: progressError } =
+            await db.from("adventure_progress")
+                .select("completed, unlocked")
+                .eq("user_id", currentUser.id)
+                .eq("chapter", 1)
+                .single();
 
-  } catch (error) {
+        if (progressError) throw progressError;
+        if (!progress.unlocked) {
+            throw new Error("El cofre todavía está bloqueado.");
+        }
 
-    status.textContent =
-      "No se pudo completar el proceso. Inténtalo nuevamente.";
+        let completed = progress.completed;
 
-    console.error(error);
+        for (const file of files) {
+            const path = currentUser.id + "/chapter-1/" +
+                crypto.randomUUID() + "." + extensions[file.type];
 
-  } finally {
+            const { error: uploadError } = await db.storage
+                .from("adventure-photos")
+                .upload(path, file);
 
-    button.disabled = false;
+            if (uploadError) throw uploadError;
 
-  }
+            saved++;
 
+            if (!completed) {
+                const { data, error } = await db.rpc(
+                    "complete_chapter", {
+                        p_chapter: 1,
+                        p_photo_path: path
+                    }
+                );
+
+                if (error) throw error;
+
+                if (data !== true) {
+                    throw new Error("No se pudo completar el capítulo.");
+                }
+
+                completed = true;
+            }
+        }
+
+        form.reset();
+        show("photoForm");
+await loadPhotoGallery();
+        status.textContent =
+            "💗 " + saved + " recuerdo(s) guardado(s).";
+
+        document.getElementById("nextChapterStatus").textContent =
+            "✦ Misión completada. Tu próxima aventura te espera cuando llegue su fecha.";
+
+    } catch (error) {
+        status.textContent =
+            "Fotografías guardadas: " + saved +
+            ". No se pudo completar todo el proceso.";
+
+        console.error(error);
+
+    } finally {
+        button.disabled = false;
+    }
 }
+ async function loadPhotoGallery() {
+    if (!currentUser) return;
 
+    const gallery = document.getElementById("photoGallery");
+    const count = document.getElementById("photoCount");
+
+    gallery.replaceChildren();
+    count.textContent = "Cargando nuestros recuerdos...";
+
+    try {
+        const folder = currentUser.id + "/chapter-1";
+
+        const { data, error } = await db.storage
+            .from("adventure-photos")
+            .list(folder, {
+                limit: 100,
+                sortBy: {
+                    column: "created_at",
+                    order: "asc"
+                }
+            });
+
+        if (error) throw error;
+
+        const photos = data.filter(photo => photo.id);
+
+        count.textContent =
+            photos.length + " recuerdos guardados";
+
+        for (const photo of photos) {
+            const { data: signed, error: signedError } =
+                await db.storage
+                    .from("adventure-photos")
+                    .createSignedUrl(
+                        folder + "/" + photo.name,
+                        3600
+                    );
+
+            if (signedError) throw signedError;
+
+            const img = document.createElement("img");
+
+            img.src = signed.signedUrl;
+            img.alt = "Nuestro recuerdo";
+            img.style.width = "100%";
+            img.style.height = "180px";
+            img.style.objectFit = "cover";
+            img.style.borderRadius = "12px";
+            img.style.border = "1px solid #d6ac66";
+            img.style.cursor = "pointer";
+
+            img.onclick = () => {
+                window.open(
+                    signed.signedUrl,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+            };
+
+            gallery.appendChild(img);
+        }
+
+    } catch (error) {
+        count.textContent =
+            "No se pudieron cargar los recuerdos.";
+        console.error(error);
+    }
+}
 for(let i=0;i<45;i++){
 
  const p=document.createElement("div");
