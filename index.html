@@ -539,18 +539,33 @@ function start(){
 
 }
 
-function choose(i){
+let choosing = false;
 
- if(!currentUser || chosen!==-1)return;
+async function choose(i) {
+  if (!currentUser || chosen !== -1 || choosing) return;
 
- if(!confirm("¿Estás segura de tu elección?"))return;
+  if (!confirm("¿Estás segura de tu elección? Los otros dos cofres quedarán sellados.")) return;
 
- chosen=i;
+  choosing = true;
 
- render();
+  try {
+    const { data, error } = await db.rpc("choose_chest", {
+      p_chapter: 1,
+      p_chest: i + 1
+    });
 
- show("challenge");
+    if (error) throw error;
 
+    chosen = data - 1;
+
+    render();
+    show("challenge");
+
+  } catch (error) {
+    alert("No se pudo guardar tu elección: " + error.message);
+  } finally {
+    choosing = false;
+  }
 }
 
 function unlock(event){
