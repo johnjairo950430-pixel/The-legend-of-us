@@ -568,33 +568,64 @@ async function choose(i) {
   }
 }
 
-function unlock(event){
+let unlocking = false;
 
- event.preventDefault();
+async function unlock(event){
 
- if(!currentUser || chosen===-1)return;
+  event.preventDefault();
 
- const word=document.getElementById("word")
- .value.trim().toLowerCase();
+  if(!currentUser || chosen === -1 || unlocking)return;
 
- if(word!=="chisme"){
+  const word = document.getElementById("word")
+    .value.trim().toLowerCase();
 
-  document.getElementById("error").textContent=
-  "Inténtalo nuevamente, aventurera.";
+  const errorBox = document.getElementById("error");
 
-  return;
+  errorBox.textContent = "";
+  unlocking = true;
 
- }
+  try {
 
- hide("challenge");
- show("reward");
- document.querySelector(".chest.selected")?.classList.add("opened");
+    const { data, error } = await db.rpc("unlock_chest", {
+      p_chapter: 1,
+      p_word: word
+    });
 
- document.getElementById("rewardTitle")
- .textContent=titles[chosen];
+    if(error)throw error;
 
- document.getElementById("rewardText")
- .textContent=rewards[chosen];
+    if(data !== true){
+
+      errorBox.textContent =
+        "Inténtalo nuevamente, aventurera.";
+
+      return;
+
+    }
+
+    hide("challenge");
+    show("reward");
+
+    document.querySelector(".chest.selected")
+      ?.classList.add("opened");
+
+    document.getElementById("rewardTitle")
+      .textContent = titles[chosen];
+
+    document.getElementById("rewardText")
+      .textContent = rewards[chosen];
+
+  } catch(error){
+
+    errorBox.textContent =
+      "No se pudo abrir el cofre. Inténtalo nuevamente.";
+
+    console.error(error);
+
+  } finally {
+
+    unlocking = false;
+
+  }
 
 }
 
