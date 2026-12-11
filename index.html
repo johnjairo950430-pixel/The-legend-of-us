@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -25,7 +24,7 @@ body{
  inset:0;
  background:
  linear-gradient(#07150d55,#07150ddd),
- url('zelda.jpg.jpg') center/cover no-repeat,
+ url('portal-nuevo.jpg') center/cover no-repeat,
  radial-gradient(ellipse at top,#345d43,#07150d);
  z-index:-1;
 }
@@ -199,103 +198,26 @@ button:disabled{cursor:default}
  *{animation:none!important}
 }
 
-/* PORTAL MAGICO CON GUARDIAN */
-
-#login {
- position: relative;
- width: 100%;
- max-width: 850px;
- aspect-ratio: 1169 / 1279;
- margin: 0 auto;
- padding: 0;
- background: url('https://johnjairo950430-pixel.github.io/The-legend-of-us/portal.jpg.jpg') center / 100% 100% no-repeat !important;
- border: none;
- border-radius: 20px;
- box-shadow: 0 0 60px #36ff7440;
- container-type: inline-size;
-}
-
-#login .portal,
-#login > .subtitle,
-#login > h2,
-#login > p:not(#loginError) {
- display: none;
-}
-
-#loginForm {
- position: absolute;
- top: 44%;
- left: 29%;
- width: 42%;
- z-index: 2;
-}
-
-#loginForm input {
- width: 100%;
- padding: 2cqw;
- margin: 1.5cqw auto;
- background: #061b10e8;
- border: 1px solid #d9b675;
- color: #fff;
- font-size: max(12px, 2.2cqw);
- box-shadow: 0 0 15px #00ff4433;
-}
-
-#loginButton {
- width: 100%;
- padding: 2cqw 1cqw;
- font-size: max(12px, 2.3cqw);
- font-weight: bold;
- box-shadow: 0 0 20px #e7c77e66;
-}
-
-#loginError {
- position: absolute;
- top: 68%;
- left: 27%;
- width: 46%;
- font-size: max(12px, 2cqw);
- z-index: 3;
-}
-
-#login::before {
- content: "";
- position: absolute;
- top: 33%;
- left: 25%;
- width: 50%;
- height: 46%;
- border-radius: 48%;
- background: radial-gradient(
- ellipse,
- transparent 35%,
- #00ff5533 85%
- );
- animation: portalEnergy 3s infinite alternate;
- pointer-events: none;
-}
-
-@keyframes portalEnergy {
- from {
-  opacity: .2;
-  filter: brightness(1);
- }
- to {
-  opacity: .9;
-  filter: brightness(1.5);
- }
-}
-
-.floki, .bebe {
- z-index: 10;
-}
-
-@media(prefers-reduced-motion:reduce){
- #login::before {
-  animation: none;
- }
-}
-
+/* Portal y compañeros */
+body{isolation:isolate;background:#07150d}
+.landscape{opacity:.65}
+main{max-width:1120px;padding:24px 16px 160px}
+#login{position:relative;overflow:hidden;max-width:1000px;margin:auto;padding:0;aspect-ratio:1672/941;background:#10251e url('portal-nuevo.jpg') center/cover no-repeat;border:1px solid #d9b675;box-shadow:0 0 45px #35d8a344;display:flex;align-items:flex-end;justify-content:center}
+#login .portal,#login > .subtitle,#login > h2,#login > p:not(#loginError){display:none}
+#loginForm{position:relative;z-index:2;width:min(360px,90%);margin:0 auto 22px;padding:12px 16px;background:#061b10db;border:1px solid #d9b675;border-radius:14px;backdrop-filter:blur(8px)}
+#loginForm input{margin:8px auto;padding:12px;font-size:16px}
+#loginButton{width:100%;font-weight:bold}
+#loginError{position:absolute;bottom:0;left:0;width:100%;z-index:3;margin:0;background:#07150de8;font-size:13px}
+.guardian{position:absolute;top:12px;left:12px;max-width:230px;padding:10px 14px;background:#07150dd9;border:1px solid #d9b675;border-radius:12px;text-align:left;font-size:13px;z-index:2}
+.guardian strong{display:block;color:#f0d18a;margin-bottom:5px}
+.floki,.bebe{z-index:10}.floki img{width:170px}.bebe img{width:100px;border-radius:0}
+.chest{transition:transform .25s,box-shadow .25s;background:linear-gradient(150deg,#294a35,#10251e)}
+.chest:hover:not(:disabled){transform:translateY(-7px)}
+.chest.selected svg{filter:drop-shadow(0 0 12px #ffd780)}
+.chest.opened svg{animation:treasure .8s ease-out;filter:drop-shadow(0 0 18px #ffd780)}
+@keyframes treasure{50%{transform:scale(1.15) rotate(-4deg)}}
+@media(max-width:600px){#login{aspect-ratio:auto;min-height:540px;background-size:auto 100%;background-position:center}#loginForm{margin-bottom:24px}.guardian{font-size:12px;max-width:185px}.floki img{width:100px}.bebe img{width:65px}.bebe{bottom:20px}.chest span{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 
@@ -317,6 +239,7 @@ button:disabled{cursor:default}
 <section class="panel" id="login">
 
  <div class="portal"></div>
+ <aside class="guardian"><strong>✦ Guardián del portal</strong>Bienvenida, aventurera. Tu historia comienza al otro lado.</aside>
 
  <p class="subtitle">EL PORTAL DE NUESTRA HISTORIA</p>
 
@@ -378,7 +301,7 @@ button:disabled{cursor:default}
 
   <h2>El secreto de nuestro comienzo</h2>
 
-  <p>Introduce la palabra mágica.</p>
+  <p>¿Recuerdas la excusa que nos acercó por primera vez?</p>
 
   <form onsubmit="unlock(event)">
    <input id="word"
@@ -397,7 +320,8 @@ button:disabled{cursor:default}
 
   <h2>✦ Tesoro desbloqueado ✦</h2>
 
-  <h3 id="rewardTitle"></h3>
+  <p>Bendito chisme que terminó juntándonos.</p>
+   <h3 id="rewardTitle"></h3>
 
   <p id="rewardText"></p>
 
@@ -418,11 +342,11 @@ button:disabled{cursor:default}
 </main>
 
 <div class="floki">
- <img src="floki.png.png" alt="Floki">
+ <img src="floki-companero.png" alt="Floki">
 </div>
 
 <div class="bebe">
- <img src="bebe.jpeg.jpg" alt="La bebé">
+ <img src="bebe-azul.png" alt="La bebé">
 </div>
 
 <script>
@@ -638,7 +562,7 @@ function unlock(event){
  const word=document.getElementById("word")
  .value.trim().toLowerCase();
 
- if(word!=="demo"){
+ if(word!=="chisme"){
 
   document.getElementById("error").textContent=
   "Inténtalo nuevamente, aventurera.";
@@ -649,6 +573,7 @@ function unlock(event){
 
  hide("challenge");
  show("reward");
+ document.querySelector(".chest.selected")?.classList.add("opened");
 
  document.getElementById("rewardTitle")
  .textContent=titles[chosen];
