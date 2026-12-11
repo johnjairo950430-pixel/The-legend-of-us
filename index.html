@@ -3,177 +3,314 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Legend of Us</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: radial-gradient(ellipse at top, #294b38, #101d19 55%, #050b09);
-  color: #f4e6bb;
-  font-family: Georgia, serif;
-  text-align: center;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ color:#f3e5bc;
+ font-family:Georgia,serif;
+ text-align:center;
+ background:#0a1912;
 }
-main {
-  position: relative;
-  z-index: 2;
-  max-width: 800px;
-  margin: auto;
-  padding: 65px 24px 120px;
+.landscape{
+ position:fixed;
+ inset:0;
+ background:
+ linear-gradient(#07150d44,#07150ddd),
+ url('zelda.jpg') center/cover no-repeat,
+ radial-gradient(ellipse at top,#42674b,#07150d);
+ z-index:-1;
 }
-h1 {
-  font-size: clamp(40px, 8vw, 85px);
-  color: #e6c47d;
-  text-shadow: 0 0 30px #b99a50;
-  margin-bottom: 5px;
+main{
+ max-width:1000px;
+ margin:auto;
+ padding:50px 20px 140px;
 }
-.subtitle {
-  letter-spacing: 5px;
-  color: #b7cbb2;
+h1{
+ font-size:clamp(40px,7vw,85px);
+ color:#e7c77e;
+ margin:10px 0;
+ text-shadow:0 0 30px #d6ac6688;
 }
-.hearts {
-  font-size: 23px;
-  letter-spacing: 5px;
-  color: #cf6c79;
-  margin: 35px 0;
+.subtitle{
+ letter-spacing:4px;
+ font-size:13px;
 }
-.panel {
-  background: #10271dcc;
-  border: 1px solid #a68b51;
-  border-radius: 20px;
-  padding: 35px 20px;
-  margin: 30px auto;
-  box-shadow: 0 0 35px #a68b5122;
+.hearts{
+ color:#e17c89;
+ font-size:25px;
+ letter-spacing:5px;
+ margin:30px 0;
 }
-button {
-  background: linear-gradient(#ead296, #aa8240);
-  color: #18251b;
-  border: 1px solid #f4dfaa;
-  padding: 16px 28px;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 18px;
-  cursor: pointer;
-  margin: 10px;
+.panel{
+ background:#10251ee8;
+ border:1px solid #ad945d;
+ border-radius:18px;
+ padding:35px 20px;
+ box-shadow:0 0 40px #0006;
 }
-button:hover {
-  box-shadow: 0 0 25px #e6c47d;
-  transform: translateY(-2px);
+button{
+ font:inherit;
+ cursor:pointer;
+ color:#f4e6bc;
+ background:#284332;
+ border:1px solid #b99c5f;
+ border-radius:10px;
+ padding:15px;
 }
-.particle {
-  position: fixed;
-  width: 4px;
-  height: 4px;
-  background: #f6db83;
-  border-radius: 50%;
-  box-shadow: 0 0 12px #f6db83;
-  animation: float 7s infinite alternate;
-  pointer-events: none;
+button:hover:not(:disabled){
+ box-shadow:0 0 25px #d6ac6677;
+ transform:translateY(-3px);
 }
-@keyframes float {
-  from { transform: translateY(30px); opacity: .2; }
-  to { transform: translateY(-70px); opacity: 1; }
+button:disabled{cursor:default}
+.gold{
+ background:linear-gradient(#efd99d,#b28c48);
+ color:#17271c;
 }
-.floki {
-  position: fixed;
-  bottom: 25px;
-  left: 5%;
-  font-size: 55px;
-  z-index: 3;
-  animation: walk 9s infinite alternate ease-in-out;
+.chests{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:16px;
+ margin:30px 0;
 }
-.bebe {
-  position: fixed;
-  bottom: 100px;
-  right: 12%;
-  font-size: 45px;
-  z-index: 3;
-  filter: drop-shadow(0 0 15px orange);
-  animation: bounce 2s infinite alternate;
+.chest svg{
+ width:100%;
+ max-width:160px;
+ filter:drop-shadow(0 0 10px #dfb65966);
 }
-@keyframes walk {
-  from { left: 5%; }
-  to { left: 75%; }
+.chest span{
+ display:block;
+ margin-top:12px;
+ line-height:1.5;
 }
-@keyframes bounce {
-  from { transform: translateY(0); }
-  to { transform: translateY(-25px); }
+.sealed{opacity:.25}
+.selected{
+ border-color:#f9d986;
+ box-shadow:0 0 25px #e7c77e66;
 }
-.chest {
-  font-size: 55px;
-  background: #23382b;
+input{
+ background:#0b1c14;
+ color:#fff;
+ border:1px solid #ad945d;
+ border-radius:8px;
+ padding:14px;
+ font:inherit;
+ max-width:100%;
 }
-.hidden { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; }
+.hidden{display:none!important}
+.particle{
+ position:fixed;
+ width:4px;
+ height:4px;
+ border-radius:50%;
+ background:#f8da85;
+ box-shadow:0 0 12px #ffd97e;
+ animation:float 5s infinite alternate;
+ pointer-events:none;
+}
+@keyframes float{
+ from{transform:translateY(20px);opacity:.2}
+ to{transform:translateY(-50px);opacity:1}
+}
+.floki{
+ position:fixed;
+ bottom:15px;
+ font-size:50px;
+ animation:walk 12s infinite alternate ease-in-out;
+ pointer-events:none;
+}
+.bebe{
+ position:fixed;
+ bottom:90px;
+ right:10%;
+ font-size:40px;
+ filter:drop-shadow(0 0 18px orange);
+ animation:bounce 1.8s infinite alternate;
+ pointer-events:none;
+}
+@keyframes walk{
+ from{left:3%}
+ to{left:80%}
+}
+@keyframes bounce{
+ to{transform:translateY(-22px)}
+}
+@media(max-width:550px){
+ .chests{gap:7px}
+ .chest{padding:8px;font-size:12px}
+ .hearts{font-size:18px;letter-spacing:2px}
+}
+@media(prefers-reduced-motion:reduce){
+ *{animation:none!important}
 }
 </style>
 </head>
 <body>
-
+<div class="landscape"></div>
 <main>
-  <div class="subtitle">✦ UNA AVENTURA MÁGICA ✦</div>
-  <h1>The Legend of Us</h1>
-  <p>La leyenda de nosotros</p>
+ <p class="subtitle">✦ UNA AVENTURA MÁGICA ✦</p>
+ <h1>The Legend of Us</h1>
+ <p>La leyenda de nosotros</p>
+ <div class="hearts" id="hearts">
+ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡
+ </div>
 
-  <div class="hearts">
-    ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡
+ <section class="panel" id="welcome">
+  <h2>Bienvenida, aventurera.</h2>
+  <p>Un mundo lleno de recuerdos, misterios
+  y tesoros está esperando por ti.</p>
+  <button class="gold" onclick="start()">
+   Comenzar nuestra aventura ✦
+  </button>
+ </section>
+
+ <section class="panel hidden" id="chapter">
+  <p class="subtitle">✦ CAPÍTULO I ✦</p>
+  <h2>El origen de nuestra aventura</h2>
+  <p>Tres caminos. Tres aventuras.
+  Una sola elección.</p>
+
+  <div class="chests" id="chests"></div>
+
+  <div id="challenge" class="hidden">
+   <h2>El secreto de nuestro comienzo</h2>
+   <p>Introduce la palabra mágica.</p>
+   <form onsubmit="unlock(event)">
+    <input id="word" placeholder="Palabra secreta"
+     autocomplete="off" required>
+    <button class="gold" type="submit">
+     Abrir mi tesoro
+    </button>
+   </form>
+   <p id="error" role="status"></p>
   </div>
 
-  <section class="panel" id="welcome">
-    <h2>Bienvenida, aventurera.</h2>
-    <p>Hay un mundo lleno de recuerdos,
-    misterios y tesoros esperando por ti.</p>
-    <p>Una nueva aventura está por comenzar.</p>
-    <button onclick="start()">
-      Comenzar aventura ✦
-    </button>
-  </section>
+  <div id="reward" class="hidden">
+   <h2>✦ Tesoro desbloqueado ✦</h2>
+   <h3 id="rewardTitle"></h3>
+   <p id="rewardText"></p>
+   <p>Tu próxima misión será vivir esta aventura.</p>
+  </div>
+ </section>
 
-  <section class="panel hidden" id="chapter">
-    <p>✦ CAPÍTULO I ✦</p>
-    <h2>El origen de nuestra aventura</h2>
-    <p>Tres cofres. Tres misterios.
-    Solamente podrás elegir uno.</p>
-    <button class="chest" onclick="choose(1)">🧰</button>
-    <button class="chest" onclick="choose(2)">🧰</button>
-    <button class="chest" onclick="choose(3)">🧰</button>
-    <p id="message"></p>
-  </section>
-
-  <p>✦ Floki & La bebé ✦</p>
+ <p>Floki &amp; La bebé</p>
+ <button onclick="resetDemo()">
+  Reiniciar prueba
+ </button>
 </main>
 
-<div class="floki" aria-label="Floki">🐈</div>
-<div class="bebe" aria-label="La bebé">🔥</div>
+<div class="floki">🐈</div>
+<div class="bebe">🔥</div>
 
 <script>
-for (let i = 0; i < 45; i++) {
-  const particle = document.createElement("div");
-  particle.className = "particle";
-  particle.style.left = Math.random() * 100 + "%";
-  particle.style.top = Math.random() * 100 + "%";
-  particle.style.animationDelay = Math.random() * 7 + "s";
-  document.body.appendChild(particle);
+const titles=[
+ "Let's create something together.",
+ "A little friendly competition.",
+ "Let's escape from the world for a while."
+];
+
+const rewards=[
+ "Una experiencia creativa para dos.",
+ "Una divertida competencia para dos.",
+ "Una escapada especial para dos."
+];
+
+const colors=["#b99be4","#e99172","#83d8a6"];
+let chosen=-1;
+
+function chestArt(color){
+ return `<svg viewBox="0 0 120 110"
+ xmlns="http://www.w3.org/2000/svg">
+ <ellipse cx="60" cy="99" rx="49" ry="8"
+ fill="#07140d"/>
+ <circle cx="60" cy="53" r="48"
+ fill="${color}" opacity=".12"/>
+ <path d="M10 47 Q10 15 60 15 Q110 15
+ 110 47 V94 H10Z"
+ fill="#765033" stroke="#d9b675" stroke-width="4"/>
+ <path d="M10 47H110 M29 25V94 M91 25V94"
+ stroke="#d9b675" stroke-width="8"/>
+ <rect x="47" y="40" width="26" height="30"
+ rx="5" fill="#efd18b"/>
+ <circle cx="60" cy="51" r="5" fill="#17271c"/>
+ <path d="M60 52V61" stroke="#17271c"
+ stroke-width="4"/>
+ </svg>`;
 }
 
-function start() {
-  document.getElementById("welcome").classList.add("hidden");
-  document.getElementById("chapter").classList.remove("hidden");
+function render(){
+ const container=document.getElementById("chests");
+ container.innerHTML="";
+ titles.forEach((title,i)=>{
+  const button=document.createElement("button");
+  button.className="chest";
+  button.innerHTML=chestArt(colors[i])+
+   "<span>"+title+"</span>";
+  button.onclick=()=>choose(i);
+  if(chosen!==-1){
+   button.disabled=true;
+   button.classList.add(
+    chosen===i?"selected":"sealed"
+   );
+  }
+  container.appendChild(button);
+ });
 }
 
-function choose(number) {
-  document.querySelectorAll(".chest").forEach(button => {
-    button.disabled = true;
-    button.style.opacity = ".4";
-  });
-  document.querySelectorAll(".chest")[number - 1].style.opacity = "1";
-  document.getElementById("message").textContent =
-    "Has elegido el cofre " + number +
-    ". Su misterio será revelado próximamente...";
+function start(){
+ document.getElementById("welcome")
+ .classList.add("hidden");
+ document.getElementById("chapter")
+ .classList.remove("hidden");
 }
+
+function choose(i){
+ if(chosen!==-1)return;
+ if(!confirm("¿Estás segura de tu elección?"))return;
+ chosen=i;
+ render();
+ document.getElementById("challenge")
+ .classList.remove("hidden");
+}
+
+function unlock(event){
+ event.preventDefault();
+ if(chosen===-1)return;
+ const word=document.getElementById("word")
+ .value.trim().toLowerCase();
+
+ if(word!=="demo"){
+  document.getElementById("error").textContent=
+  "Inténtalo nuevamente, aventurera.";
+  return;
+ }
+
+ document.getElementById("challenge")
+ .classList.add("hidden");
+ document.getElementById("reward")
+ .classList.remove("hidden");
+ document.getElementById("rewardTitle")
+ .textContent=titles[chosen];
+ document.getElementById("rewardText")
+ .textContent=rewards[chosen];
+}
+
+function resetDemo(){
+ location.reload();
+}
+
+for(let i=0;i<45;i++){
+ const p=document.createElement("div");
+ p.className="particle";
+ p.style.left=Math.random()*100+"%";
+ p.style.top=Math.random()*100+"%";
+ p.style.animationDelay=Math.random()*5+"s";
+ document.body.appendChild(p);
+}
+render();
 </script>
-
 </body>
 </html>
