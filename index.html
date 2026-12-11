@@ -1,220 +1,345 @@
 
 <!DOCTYPE html>
 <html lang="es">
- 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://sbtefobabgcalygjckqo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_VBPstwlU2VUMZkXPLtWOnw_lkxRW4zs";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-</script>
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Legend of Us</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  min-height:100vh;
+ background:#0b1c14;
  color:#f3e5bc;
  font-family:Georgia,serif;
  text-align:center;
- background:#0a1912;
 }
+
 .landscape{
  position:fixed;
  inset:0;
  background:
- linear-gradient(#07150d44,#07150ddd),
+ linear-gradient(#07150d55,#07150ddd),
  url('zelda.jpg') center/cover no-repeat,
- radial-gradient(ellipse at top,#42674b,#07150d);
+ radial-gradient(ellipse at top,#345d43,#07150d);
  z-index:-1;
 }
+
 main{
  max-width:1000px;
  margin:auto;
- padding:50px 20px 140px;
+ padding:40px 20px 180px;
 }
+
 h1{
- font-size:clamp(40px,7vw,85px);
+ font-size:clamp(38px,7vw,85px);
  color:#e7c77e;
- margin:10px 0;
  text-shadow:0 0 30px #d6ac6688;
+ margin:15px 0;
 }
+
 .subtitle{
- letter-spacing:4px;
  font-size:13px;
+ letter-spacing:4px;
 }
+
 .hearts{
  color:#e17c89;
- font-size:25px;
- letter-spacing:5px;
+ font-size:24px;
+ letter-spacing:4px;
  margin:30px 0;
 }
+
 .panel{
- background:#10251ee8;
+ background:#10251ef2;
  border:1px solid #ad945d;
  border-radius:18px;
  padding:35px 20px;
  box-shadow:0 0 40px #0006;
 }
-button{
+
+.portal{
+ width:125px;
+ height:165px;
+ margin:15px auto 30px;
+ border:8px solid #b49a61;
+ border-radius:70px 70px 10px 10px;
+ background:radial-gradient(
+ ellipse,#c7ffd2,#459a70,#10251e);
+ box-shadow:0 0 35px #70ff9a66;
+ animation:glow 3s infinite alternate;
+}
+
+@keyframes glow{
+ to{box-shadow:0 0 65px #70ff9aaa}
+}
+
+input{
+ display:block;
+ width:100%;
+ max-width:360px;
+ margin:12px auto;
+ padding:15px;
+ background:#0b1c14;
+ color:#fff;
+ border:1px solid #ad945d;
+ border-radius:9px;
  font:inherit;
+}
+
+button{
  cursor:pointer;
- color:#f4e6bc;
- background:#284332;
+ padding:15px;
  border:1px solid #b99c5f;
  border-radius:10px;
- padding:15px;
+ background:#284332;
+ color:#f4e6bc;
+ font:inherit;
 }
+
 button:hover:not(:disabled){
  box-shadow:0 0 25px #d6ac6677;
- transform:translateY(-3px);
 }
+
 button:disabled{cursor:default}
+
 .gold{
  background:linear-gradient(#efd99d,#b28c48);
  color:#17271c;
 }
+
 .chests{
  display:grid;
  grid-template-columns:repeat(3,1fr);
- gap:16px;
- margin:30px 0;
+ gap:12px;
+ margin:25px 0;
 }
+
 .chest svg{
  width:100%;
- max-width:160px;
- filter:drop-shadow(0 0 10px #dfb65966);
+ max-width:150px;
 }
+
 .chest span{
  display:block;
- margin-top:12px;
- line-height:1.5;
+ margin-top:10px;
 }
+
 .sealed{opacity:.25}
-.selected{
- border-color:#f9d986;
- box-shadow:0 0 25px #e7c77e66;
-}
-input{
- background:#0b1c14;
- color:#fff;
- border:1px solid #ad945d;
- border-radius:8px;
- padding:14px;
- font:inherit;
- max-width:100%;
-}
+.selected{box-shadow:0 0 25px #e7c77e66}
 .hidden{display:none!important}
+
 .particle{
  position:fixed;
  width:4px;
  height:4px;
- border-radius:50%;
  background:#f8da85;
+ border-radius:50%;
  box-shadow:0 0 12px #ffd97e;
- animation:float 5s infinite alternate;
  pointer-events:none;
+ animation:float 5s infinite alternate;
 }
+
 @keyframes float{
  from{transform:translateY(20px);opacity:.2}
  to{transform:translateY(-50px);opacity:1}
 }
 
-<div class="floki">
-  <img src="floki.png" alt="Floki"
-       style="width:140px;max-width:25vw;">
-</div>
+.floki{
+ position:fixed;
+ bottom:15px;
+ left:5%;
+ animation:walk 15s infinite alternate ease-in-out;
+ pointer-events:none;
+}
 
-<div class="bebe">
-  <img src="bebe.jpeg" alt="La bebé"
-       style="width:95px;max-width:20vw;
-       border-radius:25px;">
-</div>
+.floki img{
+ width:140px;
+ max-width:25vw;
+}
+
+.bebe{
+ position:fixed;
+ bottom:70px;
+ right:7%;
+ animation:bounce 2s infinite alternate;
+ pointer-events:none;
+}
+
+.bebe img{
+ width:90px;
+ max-width:20vw;
+ border-radius:20px;
+ filter:drop-shadow(0 0 15px #55bfff);
+}
 
 @keyframes walk{
  from{left:3%}
- to{left:80%}
+ to{left:65%}
 }
+
 @keyframes bounce{
- to{transform:translateY(-22px)}
+ to{transform:translateY(-20px)}
 }
+
+#error,#loginError{color:#ffb0a5}
+
 @media(max-width:550px){
- .chests{gap:7px}
- .chest{padding:8px;font-size:12px}
- .hearts{font-size:18px;letter-spacing:2px}
+ .chests{gap:6px}
+ .chest{padding:7px;font-size:12px}
+ .hearts{font-size:17px;letter-spacing:1px}
 }
+
 @media(prefers-reduced-motion:reduce){
  *{animation:none!important}
 }
 </style>
 </head>
+
 <body>
+
 <div class="landscape"></div>
+
 <main>
- <p class="subtitle">✦ UNA AVENTURA MÁGICA ✦</p>
- <h1>The Legend of Us</h1>
- <p>La leyenda de nosotros</p>
- <div class="hearts" id="hearts">
- ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡
+
+<p class="subtitle">✦ UNA AVENTURA MÁGICA ✦</p>
+
+<h1>The Legend of Us</h1>
+<p>La leyenda de nosotros</p>
+
+<div class="hearts">
+♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡
+</div>
+
+<section class="panel" id="login">
+
+ <div class="portal"></div>
+
+ <p class="subtitle">EL PORTAL DE NUESTRA HISTORIA</p>
+
+ <h2>Bienvenida, aventurera.</h2>
+
+ <p>Entre tantos mundos y tantas historias,
+ tuvimos la suerte de encontrarnos.</p>
+
+ <form id="loginForm">
+
+  <input id="email" type="email"
+   placeholder="Correo electrónico"
+   autocomplete="username" required>
+
+  <input id="password" type="password"
+   placeholder="Llave secreta de acceso"
+   autocomplete="current-password" required>
+
+  <button class="gold" id="loginButton"
+   type="submit">
+   Atravesar el portal ✦
+  </button>
+
+ </form>
+
+ <p id="loginError" role="status"></p>
+
+</section>
+
+<section class="panel hidden" id="welcome">
+
+ <h2>Bienvenida a nuestro mundo.</h2>
+
+ <p>Hay historias que merecen ser recordadas
+ y aventuras que todavía nos esperan.</p>
+
+ <p>Esta es la nuestra.</p>
+
+ <button class="gold" onclick="start()">
+ Comenzar nuestra aventura ✦
+ </button>
+
+</section>
+
+<section class="panel hidden" id="chapter">
+
+ <p class="subtitle">✦ CAPÍTULO I ✦</p>
+
+ <h2>El origen de nuestra aventura</h2>
+
+ <p>20 de noviembre de 2026</p>
+
+ <p>Tres caminos. Tres aventuras.
+ Una sola elección.</p>
+
+ <div class="chests" id="chests"></div>
+
+ <div class="hidden" id="challenge">
+
+  <h2>El secreto de nuestro comienzo</h2>
+
+  <p>Introduce la palabra mágica.</p>
+
+  <form onsubmit="unlock(event)">
+   <input id="word"
+    placeholder="Palabra secreta" required>
+
+   <button class="gold" type="submit">
+    Abrir mi tesoro
+   </button>
+  </form>
+
+  <p id="error" role="status"></p>
+
  </div>
 
- <section class="panel" id="welcome">
-  <h2>Bienvenida, aventurera.</h2>
-  <p>Un mundo lleno de recuerdos, misterios
-  y tesoros está esperando por ti.</p>
-  <button class="gold" onclick="start()">
-   Comenzar nuestra aventura ✦
-  </button>
- </section>
+ <div class="hidden" id="reward">
 
- <section class="panel hidden" id="chapter">
-  <p class="subtitle">✦ CAPÍTULO I ✦</p>
-  <h2>El origen de nuestra aventura</h2>
-  <p>Tres caminos. Tres aventuras.
-  Una sola elección.</p>
+  <h2>✦ Tesoro desbloqueado ✦</h2>
 
-  <div class="chests" id="chests"></div>
+  <h3 id="rewardTitle"></h3>
 
-  <div id="challenge" class="hidden">
-   <h2>El secreto de nuestro comienzo</h2>
-   <p>Introduce la palabra mágica.</p>
-   <form onsubmit="unlock(event)">
-    <input id="word" placeholder="Palabra secreta"
-     autocomplete="off" required>
-    <button class="gold" type="submit">
-     Abrir mi tesoro
-    </button>
-   </form>
-   <p id="error" role="status"></p>
-  </div>
+  <p id="rewardText"></p>
 
-  <div id="reward" class="hidden">
-   <h2>✦ Tesoro desbloqueado ✦</h2>
-   <h3 id="rewardTitle"></h3>
-   <p id="rewardText"></p>
-   <p>Tu próxima misión será vivir esta aventura.</p>
-  </div>
- </section>
+  <p>Nuestra próxima misión será
+  vivir esta aventura juntos.</p>
 
- <p>Floki &amp; La bebé</p>
- <button onclick="resetDemo()">
-  Reiniciar prueba
- </button>
+ </div>
+
+</section>
+
+<p>✦ Floki &amp; La bebé ✦</p>
+
+<button id="logoutButton" class="hidden"
+ onclick="logout()">
+ Cerrar el portal
+</button>
+
 </main>
 
-<div class="floki">🐈</div>
-<div class="bebe">🔥</div>
+<div class="floki">
+ <img src="floki.png" alt="Floki">
+</div>
+
+<div class="bebe">
+ <img src="bebe.jpeg" alt="La bebé">
+</div>
 
 <script>
+
+const SUPABASE_URL =
+"https://sbtefobabgcalygjckqo.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_VBPstwlU2VUMZkXPLtWOnw_lkxRW4zs";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
 const titles=[
  "Let's create something together.",
  "A little friendly competition.",
@@ -228,15 +353,114 @@ const rewards=[
 ];
 
 const colors=["#b99be4","#e99172","#83d8a6"];
+
 let chosen=-1;
+let currentUser=null;
+
+function show(id){
+ document.getElementById(id)
+ .classList.remove("hidden");
+}
+
+function hide(id){
+ document.getElementById(id)
+ .classList.add("hidden");
+}
+
+function resetChapter(){
+ chosen=-1;
+ hide("challenge");
+ hide("reward");
+ document.getElementById("word").value="";
+ document.getElementById("error").textContent="";
+ render();
+}
+
+function enter(user){
+ currentUser=user;
+ resetChapter();
+ hide("login");
+ hide("chapter");
+ show("welcome");
+ show("logoutButton");
+}
+
+document.getElementById("loginForm")
+.addEventListener("submit",async function(event){
+
+ event.preventDefault();
+
+ const button=document.getElementById("loginButton");
+ const message=document.getElementById("loginError");
+
+ button.disabled=true;
+ message.textContent="Abriendo el portal...";
+
+ try{
+
+  const {data,error}=await db.auth.signInWithPassword({
+   email:document.getElementById("email").value.trim(),
+   password:document.getElementById("password").value
+  });
+
+  if(error)throw error;
+
+  document.getElementById("password").value="";
+  message.textContent="";
+  enter(data.user);
+
+ }catch(error){
+
+  message.textContent=
+  "No pudimos abrir el portal. Revisa tus datos.";
+
+ }finally{
+
+  button.disabled=false;
+
+ }
+
+});
+
+async function logout(){
+
+ const {error}=await db.auth.signOut();
+
+ if(error){
+  alert("No se pudo cerrar la sesión. Intenta otra vez.");
+  return;
+ }
+
+ currentUser=null;
+ resetChapter();
+ hide("welcome");
+ hide("chapter");
+ hide("logoutButton");
+ show("login");
+
+}
+
+async function checkSession(){
+
+ try{
+  const {data,error}=await db.auth.getUser();
+
+  if(!error && data.user){
+   enter(data.user);
+  }
+ }catch(error){
+  console.error("No se pudo verificar la sesión.");
+ }
+
+}
 
 function chestArt(color){
- return `<svg viewBox="0 0 120 110"
- xmlns="http://www.w3.org/2000/svg">
+
+ return `<svg viewBox="0 0 120 110">
  <ellipse cx="60" cy="99" rx="49" ry="8"
  fill="#07140d"/>
  <circle cx="60" cy="53" r="48"
- fill="${color}" opacity=".12"/>
+ fill="${color}" opacity=".15"/>
  <path d="M10 47 Q10 15 60 15 Q110 15
  110 47 V94 H10Z"
  fill="#765033" stroke="#d9b675" stroke-width="4"/>
@@ -248,78 +472,112 @@ function chestArt(color){
  <path d="M60 52V61" stroke="#17271c"
  stroke-width="4"/>
  </svg>`;
+
 }
 
 function render(){
+
  const container=document.getElementById("chests");
+
  container.innerHTML="";
+
  titles.forEach((title,i)=>{
+
   const button=document.createElement("button");
+
   button.className="chest";
+
   button.innerHTML=chestArt(colors[i])+
-   "<span>"+title+"</span>";
+  "<span>"+title+"</span>";
+
   button.onclick=()=>choose(i);
+
   if(chosen!==-1){
+
    button.disabled=true;
+
    button.classList.add(
     chosen===i?"selected":"sealed"
    );
+
   }
+
   container.appendChild(button);
+
  });
+
 }
 
 function start(){
- document.getElementById("welcome")
- .classList.add("hidden");
- document.getElementById("chapter")
- .classList.remove("hidden");
+
+ if(!currentUser)return;
+
+ hide("welcome");
+ show("chapter");
+
 }
 
 function choose(i){
- if(chosen!==-1)return;
+
+ if(!currentUser || chosen!==-1)return;
+
  if(!confirm("¿Estás segura de tu elección?"))return;
+
  chosen=i;
+
  render();
- document.getElementById("challenge")
- .classList.remove("hidden");
+
+ show("challenge");
+
 }
 
 function unlock(event){
+
  event.preventDefault();
- if(chosen===-1)return;
+
+ if(!currentUser || chosen===-1)return;
+
  const word=document.getElementById("word")
  .value.trim().toLowerCase();
 
  if(word!=="demo"){
+
   document.getElementById("error").textContent=
   "Inténtalo nuevamente, aventurera.";
+
   return;
+
  }
 
- document.getElementById("challenge")
- .classList.add("hidden");
- document.getElementById("reward")
- .classList.remove("hidden");
+ hide("challenge");
+ show("reward");
+
  document.getElementById("rewardTitle")
  .textContent=titles[chosen];
+
  document.getElementById("rewardText")
  .textContent=rewards[chosen];
-}
 
-function resetDemo(){
- location.reload();
 }
 
 for(let i=0;i<45;i++){
+
  const p=document.createElement("div");
+
  p.className="particle";
+
  p.style.left=Math.random()*100+"%";
  p.style.top=Math.random()*100+"%";
  p.style.animationDelay=Math.random()*5+"s";
+
  document.body.appendChild(p);
+
 }
+
 render();
+checkSession();
+
 </script>
+
 </body>
 </html>
