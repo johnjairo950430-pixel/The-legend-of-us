@@ -617,8 +617,8 @@ function render(){
 
   button.className="chest";
 
-  button.innerHTML=chestArt(colors[i])+
-  "<span>"+title+"</span>";
+ button.innerHTML = chestArt(colors[i]) +
+"<span>Cofre " + ["I", "II", "III"][i] + "</span>";
 
   button.onclick=()=>choose(i);
 
