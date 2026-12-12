@@ -487,6 +487,104 @@ style="width:100%;box-sizing:border-box;"></textarea>
   </button>
 
 </section>
+ 
+<section class="panel hidden" id="chapterTwo">
+
+  <button class="gold"
+    onclick="hide('chapterTwo'); returnToAdventureMap();"
+    style="margin-bottom:25px;">
+    ← Volver a nuestra leyenda
+  </button>
+
+  <p class="subtitle">✦ CAPÍTULO II ✦</p>
+
+  <h2>Cinco lunas, una misma aventura</h2>
+
+  <p>20 de diciembre de 2026</p>
+
+  <p>
+    Tres lunas para conocernos,
+    dos para elegirnos
+    y toda una vida para seguir descubriéndonos.
+  </p>
+
+  <h3>✦ Las cinco piedras de nuestra historia ✦</h3>
+
+  <p>
+    Cada piedra guarda un fragmento de nuestra leyenda.
+    Descubre sus secretos para continuar la aventura.
+  </p>
+
+  <div id="magicStones"
+    style="display:flex;justify-content:center;
+    flex-wrap:wrap;gap:20px;margin:30px 0;">
+  </div>
+
+  <p id="stoneProgress">
+    0 de 5 piedras despertadas
+  </p>
+
+  <div id="stoneChallenge" class="hidden">
+
+    <h2 id="stoneTitle"></h2>
+
+    <p id="stoneStory"></p>
+
+    <p id="stoneQuestion"></p>
+
+    <form id="stoneAnswerForm" onsubmit="submitStoneAnswer(event)">
+
+      <textarea id="stoneAnswer"
+        rows="3"
+        maxlength="2000"
+        placeholder="Escribe tu respuesta..."
+        style="width:100%;box-sizing:border-box;"
+        required></textarea>
+
+      <button class="gold" type="submit">
+        ✦ Despertar la piedra ✦
+      </button>
+
+    </form>
+
+    <p id="stoneStatus" role="status"></p>
+
+    <div id="flokiHints" class="hidden">
+
+      <h3>🐾 Floki, guardián de los secretos</h3>
+
+      <p>
+        Incluso los grandes aventureros
+        necesitan ayuda de vez en cuando.
+      </p>
+
+      <div id="stoneHintList"></div>
+
+      <button class="gold" id="revealHintButton">
+        Pedir una pista a Floki
+      </button>
+
+      <p id="hintCountdown" role="status"></p>
+
+    </div>
+
+  </div>
+
+  <div id="stonesCompleted" class="hidden">
+
+    <h2>✦ Dos jugadores. Una historia. ✦</h2>
+
+    <p id="stonesFinalMessage"></p>
+
+    <button class="gold" id="chapterTwoChestsButton" disabled>
+      Descubrir los tres cofres
+    </button>
+
+  </div>
+
+</section>
+
+
 <section class="panel hidden" id="chapter">
 <button class="gold"
 onclick="returnToAdventureMap()"
@@ -673,7 +771,280 @@ const colors=["#b99be4","#e99172","#83d8a6"];
 
 let chosen=-1;
 let currentUser=null;
+const chapterTwoStones = [
+  {
+    number: 1,
+    title: "El secreto de las aguas",
+    color: "#40e0d0",
+    story: "Entre senderos desconocidos y aguas que guardaban secretos, intentamos llegar a un lugar que parecía sacado de una leyenda. No conseguimos descender, encontramos aliados inesperados y terminamos empapados. Quizás no salió como lo planeamos, pero se convirtió en uno de nuestros primeros recuerdos.",
+    question: "¿Recuerdas el nombre de aquel lugar donde vivimos nuestra segunda aventura?",
+    message: "Contigo, incluso los planes que salen mal pueden convertirse en buenos recuerdos."
+  },
+  {
+    number: 2,
+    title: "Más allá de nuestro mundo",
+    color: "#6495ed",
+    story: "Durante más de una década he atravesado portales, explorado tierras desconocidas y vivido aventuras inmensas. He sido muchas versiones de mí mismo en un lugar donde lo imposible se vuelve posible.",
+    question: "¿Sabes cuál es ese mundo al que siempre regreso?",
+    message: "He explorado incontables mundos, pero ninguno me genera tanta curiosidad como el tuyo."
+  },
+  {
+    number: 3,
+    title: "El día en que cambió la historia",
+    color: "#e85d75",
+    story: "Durante tres lunas nuestros caminos avanzaron entre risas, curiosidad y momentos inesperados. Hasta que llegó un día en el que dejamos de escribir dos historias separadas y decidimos comenzar una juntos.",
+    question: "¿Qué fecha guarda el inicio oficial de nuestra leyenda?",
+    message: "Entre tantos días posibles, ese se convirtió en nuestro día."
+  },
+  {
+    number: 4,
+    title: "La promesa de esperar",
+    color: "#b99be4",
+    story: "Existe una historia que no necesita grandes batallas ni poderes extraordinarios. Su protagonista nos enseña que la lealtad puede sobrevivir al tiempo, a la distancia y a la ausencia. Es una de esas historias que yo volvería a ver y que tú probablemente evitarías para no terminar llorando.",
+    question: "¿Recuerdas el nombre de aquel fiel compañero?",
+    message: "No todas las historias necesitan héroes con espadas. Algunas solo necesitan un corazón que sepa querer."
+  },
+  {
+    number: 5,
+    title: "La historia que aún no existe",
+    color: "#ffd700",
+    story: "Las primeras cuatro piedras guardaban fragmentos de nuestra historia, pero esta última es diferente. No esconde ningún recuerdo, porque aquello que guarda todavía no ha sucedido. Esta vez, eres tú quien tiene el poder de escribir una parte de nuestra leyenda.",
+    question: "Si pudieras elegir nuestra próxima gran aventura, sin importar el lugar ni el tiempo, ¿cuál sería?",
+    message: "Las aventuras más bonitas quizás sean aquellas que todavía no hemos imaginado juntos."
+  }
+];
 
+let activeStone = 1;
+let solvedStones = [];
+let hintTimer = null;
+ function renderMagicStones() {
+  const container = document.getElementById("magicStones");
+  container.replaceChildren();
+
+  chapterTwoStones.forEach(stone => {
+    const solved = solvedStones.includes(stone.number);
+    const available = stone.number === solvedStones.length + 1;
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.disabled = !solved && !available;
+
+    button.style.cssText = `
+      width:75px;
+      height:95px;
+      border:2px solid ${stone.color};
+      border-radius:18px;
+      background:#10271f;
+      color:${stone.color};
+      font-size:30px;
+      opacity:${solved || available ? 1 : 0.35};
+      box-shadow:${solved ? "0 0 25px " + stone.color : "none"};
+      cursor:${solved || available ? "pointer" : "default"};
+    `;
+
+    button.textContent = solved ? "✦" : available ? "◆" : "🔒";
+
+    button.title = stone.title;
+
+    button.setAttribute("aria-label", stone.title);
+
+    button.onclick = () => openMagicStone(stone.number);
+
+    container.appendChild(button);
+  });
+
+  document.getElementById("stoneProgress").textContent =
+    solvedStones.length + " de 5 piedras despertadas";
+
+  if (solvedStones.length === 5) {
+    hide("stoneChallenge");
+    show("stonesCompleted");
+
+    document.getElementById("stonesFinalMessage").textContent =
+      "No tienes que conocerlo todo de mí. Yo tampoco pretendo conocerlo todo de ti. Quiero descubrirte en tus días felices, en tus días tristes, cuando estés enojada y cuando necesites silencio. Porque no se trata de saber todas las respuestas, sino de seguir teniendo curiosidad el uno por el otro.";
+  } else {
+    hide("stonesCompleted");
+  }
+}
+ function openMagicStone(number) {
+  if (!currentUser) return;
+
+  const stone = chapterTwoStones.find(
+    item => item.number === number
+  );
+
+  if (!stone) return;
+
+  const solved = solvedStones.includes(number);
+
+  if (!solved && number !== solvedStones.length + 1) {
+    return;
+  }
+
+  activeStone = number;
+
+  clearInterval(hintTimer);
+  hintTimer = null;
+
+  document.getElementById("stoneTitle").textContent =
+    stone.title;
+
+  document.getElementById("stoneTitle").style.color =
+    stone.color;
+
+  document.getElementById("stoneStory").textContent =
+    stone.story;
+
+  document.getElementById("stoneQuestion").textContent =
+    stone.question;
+
+  document.getElementById("stoneAnswer").value = "";
+
+  document.getElementById("stoneStatus").textContent = "";
+
+  document.getElementById("stoneHintList").replaceChildren();
+
+  document.getElementById("hintCountdown").textContent = "";
+
+  show("stoneChallenge");
+
+  if (solved) {
+    hide("stoneAnswerForm");
+    hide("flokiHints");
+
+    document.getElementById("stoneStatus").textContent =
+      stone.message;
+
+  } else {
+    show("stoneAnswerForm");
+
+    if (number < 5) {
+      show("flokiHints");
+      document.getElementById("revealHintButton").disabled = true;
+    } else {
+      hide("flokiHints");
+    }
+  }
+}
+ async function submitStoneAnswer(event) {
+  event.preventDefault();
+
+  if (!currentUser) return;
+
+  const number = activeStone;
+  const userId = currentUser.id;
+  const answer = document.getElementById("stoneAnswer").value.trim();
+  const status = document.getElementById("stoneStatus");
+  const button = event.currentTarget.querySelector("button");
+
+  if (!answer || button.disabled) return;
+
+  button.disabled = true;
+  status.textContent = "La piedra está escuchando...";
+
+  try {
+    const { data, error } = await db.rpc(
+      "solve_adventure_stone",
+      {
+        p_chapter: 2,
+        p_stone: number,
+        p_answer: answer
+      }
+    );
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    if (data !== true) {
+      if (activeStone === number) {
+        status.textContent =
+          "La piedra sigue dormida. Inténtalo nuevamente.";
+      }
+      return;
+    }
+
+    if (!solvedStones.includes(number)) {
+      solvedStones.push(number);
+      solvedStones.sort((a, b) => a - b);
+    }
+
+    renderMagicStones();
+
+    if (activeStone === number) {
+      clearInterval(hintTimer);
+      hintTimer = null;
+
+      hide("stoneAnswerForm");
+      hide("flokiHints");
+
+      const stone = chapterTwoStones.find(
+        item => item.number === number
+      );
+
+      status.textContent = stone.message;
+    }
+
+  } catch (error) {
+    if (currentUser?.id === userId && activeStone === number) {
+      status.textContent =
+        error.message || "No se pudo despertar la piedra.";
+    }
+  } finally {
+    button.disabled = false;
+  }
+}
+ async function loadStoneProgress() {
+  if (!currentUser) return false;
+
+  const userId = currentUser.id;
+
+  clearInterval(hintTimer);
+  hintTimer = null;
+
+  solvedStones = [];
+  activeStone = 1;
+
+  hide("stoneChallenge");
+  hide("stonesCompleted");
+
+  try {
+    const { data, error } = await db
+      .from("adventure_stone_progress")
+      .select("stone")
+      .eq("user_id", userId)
+      .eq("chapter", 2)
+      .order("stone", { ascending: true });
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return false;
+
+    solvedStones = [...new Set(
+      data.map(item => item.stone)
+    )];
+
+    renderMagicStones();
+
+    if (solvedStones.length < 5) {
+      activeStone = solvedStones.length + 1;
+      openMagicStone(activeStone);
+    }
+
+    return true;
+
+  } catch (error) {
+    console.error(error);
+
+    if (currentUser?.id === userId) {
+      document.getElementById("stoneProgress").textContent =
+        "No se pudo recuperar tu aventura. Inténtalo nuevamente.";
+    }
+
+    return false;
+  }
+}
 function show(id){
  document.getElementById(id)
  .classList.remove("hidden");
@@ -1204,16 +1575,29 @@ async function start() {
           ? "✦ Comenzar capítulo"
           : "🔒 Capítulo bloqueado";
 
-      button.disabled = !c.available || c.chapter !== 1;
+      button.disabled =
+  !c.available || ![1, 2].includes(c.chapter);
 
-      if (c.chapter === 1 && c.available) {
+if (c.available) {
 
-        button.onclick = () => {
-          hide("welcome");
-          show("chapter");
-        };
+  button.onclick = async () => {
 
-      }
+    if (c.chapter === 1) {
+      hide("chapterTwo");
+      hide("welcome");
+      show("chapter");
+    }
+
+    if (c.chapter === 2) {
+      hide("chapter");
+      hide("welcome");
+      show("chapterTwo");
+      renderMagicStones();
+    }
+
+  };
+
+}
 
       card.append(title, date, button);
       list.appendChild(card);
