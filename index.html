@@ -372,6 +372,53 @@ sube una fotografía de nuestro recuerdo.</p>
     </div>
 
 </div>
+  
+<div id="chapterDiary" class="hidden"
+     style="margin-top:35px;">
+
+  <h2>✦ El diario de nuestra aventura ✦</h2>
+
+  <p>Las fotografías guardan lo que vivimos,
+  pero tus palabras guardarán lo que sentimos.</p>
+
+  <p>♥ Capítulo I — Noviembre 2026 ♥</p>
+
+  <p>¿Cómo te sentiste durante nuestra aventura?</p>
+
+  <textarea id="diaryFeeling"
+    rows="4"
+    placeholder="Cuéntame cómo te sentiste..."
+    style="width:100%;box-sizing:border-box;">
+  </textarea>
+
+  <p>¿Cuál fue tu momento favorito?</p>
+
+  <textarea id="diaryFavorite"
+    rows="4"
+    placeholder="Un momento que quieras recordar..."
+    style="width:100%;box-sizing:border-box;">
+  </textarea>
+
+  <p>¿Qué te hubiera gustado o qué podríamos
+  mejorar en nuestra próxima aventura?</p>
+
+  <textarea id="diaryWish"
+    rows="4"
+    placeholder="Me gustaría que..."
+    style="width:100%;box-sizing:border-box;">
+  </textarea>
+
+  <p>No hay respuestas correctas o incorrectas.
+  Solo quiero conocerte un poquito más.</p>
+
+  <button id="saveDiaryButton" type="button" disabled>
+    ✦ Guardar mis palabras ✦
+  </button>
+
+  <p id="diaryStatus" role="status"></p>
+
+</div>
+
 <p id="nextChapterStatus">
   🔒 Siguiente capítulo bloqueado
 </p>
@@ -509,7 +556,8 @@ async function enter(user) {
 
         show("photoForm");
 await loadPhotoGallery();
-
+show("chapterDiary");
+await loadDiary();
         document.getElementById("photoStatus").textContent =
           "❤️ Nuestro recuerdo está guardado.";
 
@@ -581,6 +629,19 @@ async function logout(){
 
  currentUser=null;
  resetChapter();
+ hide("chapterDiary");
+
+diaryMemoryId = null;
+
+document.getElementById("diaryFeeling").value = "";
+document.getElementById("diaryFavorite").value = "";
+document.getElementById("diaryWish").value = "";
+document.getElementById("diaryStatus").textContent = "";
+document.getElementById("saveDiaryButton").disabled = true;
+
+document.getElementById("photoGallery").replaceChildren();
+document.getElementById("photoCount").textContent =
+    "0 recuerdos guardados";
  hide("welcome");
  hide("chapter");
  hide("logoutButton");
@@ -840,6 +901,10 @@ async function uploadEvidence(event) {
         form.reset();
         show("photoForm");
 await loadPhotoGallery();
+     if (document.getElementById("chapterDiary").classList.contains("hidden")) {
+    show("chapterDiary");
+    await loadDiary();
+}
         status.textContent =
             "💗 " + saved + " recuerdo(s) guardado(s).";
 
@@ -857,6 +922,143 @@ await loadPhotoGallery();
         button.disabled = false;
     }
 }
+ 
+let diaryMemoryId = null;
+
+async function loadDiary() {
+  if (!currentUser) return;
+
+  const userId = currentUser.id;
+  const button = document.getElementById("saveDiaryButton");
+  const status = document.getElementById("diaryStatus");
+
+  diaryMemoryId = null;
+  button.disabled = true;
+
+  document.getElementById("diaryFeeling").value = "";
+  document.getElementById("diaryFavorite").value = "";
+  document.getElementById("diaryWish").value = "";
+
+  status.textContent = "Cargando nuestro diario...";
+
+  try {
+    const { data, error } = await db
+      .from("adventure_memories")
+      .select("id, message")
+      .eq("user_id", userId)
+      .eq("chapter", 1)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    if (data) {
+      diaryMemoryId = data.id;
+
+      const memory = JSON.parse(data.message);
+
+      document.getElementById("diaryFeeling").value =
+        memory.feeling || "";
+
+      document.getElementById("diaryFavorite").value =
+        memory.favorite || "";
+
+      document.getElementById("diaryWish").value =
+        memory.wish || "";
+
+      status.textContent =
+        "♥ Tus palabras forman parte de nuestra historia.";
+
+      button.textContent = "✦ Actualizar mis palabras ✦";
+    } else {
+      status.textContent = "";
+      button.textContent = "✦ Guardar mis palabras ✦";
+    }
+
+    button.disabled = false;
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "No se pudo cargar el diario.";
+  }
+}
+
+async function saveDiary() {
+  if (!currentUser) return;
+
+  const userId = currentUser.id;
+  const button = document.getElementById("saveDiaryButton");
+  const status = document.getElementById("diaryStatus");
+
+  const memory = {
+    feeling: document.getElementById("diaryFeeling").value.trim(),
+    favorite: document.getElementById("diaryFavorite").value.trim(),
+    wish: document.getElementById("diaryWish").value.trim()
+  };
+
+  if (!memory.feeling && !memory.favorite && !memory.wish) {
+    status.textContent = "Escribe al menos un pequeño recuerdo.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Guardando nuestras memorias...";
+
+  try {
+    let result;
+
+    if (diaryMemoryId) {
+      result = await db
+        .from("adventure_memories")
+        .update({
+          message: JSON.stringify(memory)
+        })
+        .eq("id", diaryMemoryId)
+        .eq("user_id", userId)
+        .eq("chapter", 1)
+        .select("id")
+        .single();
+    } else {
+      result = await db
+        .from("adventure_memories")
+        .insert({
+          id: crypto.randomUUID(),
+          user_id: userId,
+          chapter: 1,
+          message: JSON.stringify(memory)
+        })
+        .select("id")
+        .single();
+    }
+
+    if (result.error) throw result.error;
+
+    if (currentUser?.id !== userId) return;
+
+    diaryMemoryId = result.data.id;
+
+    status.textContent =
+      "♥ Tus palabras han sido guardadas para siempre en nuestra historia.";
+
+    button.textContent = "✦ Actualizar mis palabras ✦";
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "No se pudieron guardar tus palabras.";
+  } finally {
+    if (currentUser?.id === userId) {
+      button.disabled = false;
+    }
+  }
+}
+
+document.getElementById("saveDiaryButton")
+  .addEventListener("click", saveDiary);
+
+
  async function loadPhotoGallery() {
     if (!currentUser) return;
 
