@@ -353,6 +353,38 @@ main{max-width:1120px;padding:24px 16px 160px}
  <button class="gold" onclick="start()">
  Comenzar nuestra aventura ✦
  </button>
+ <div id="adventureMap" class="hidden"
+style="margin-top:30px;">
+
+  <h2>✦ Nuestra leyenda ✦</h2>
+
+  <p>Doce corazones. Doce aventuras. Una historia.</p>
+
+  <div id="adventureHearts"
+  style="display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:12px;
+  margin:25px 0;">
+  </div>
+
+  <p id="adventureHeartCount"></p>
+
+  <div id="adventureChapterList"
+  style="display:grid;
+  gap:15px;
+  margin-top:25px;">
+  </div>
+
+  <p id="adventureMapStatus" role="status"></p>
+
+  <div style="margin-top:35px;">
+    <h2>✦ El gran tesoro ✦</h2>
+    <p>🔒</p>
+    <p>20 de octubre de 2027</p>
+    <p>Donde comienza nuestra siguiente leyenda.</p>
+  </div>
+
+</div>
 <div id="adminAccess" class="hidden"
      style="margin-top:25px;">
 
@@ -456,7 +488,11 @@ style="width:100%;box-sizing:border-box;"></textarea>
 
 </section>
 <section class="panel hidden" id="chapter">
-
+<button class="gold"
+onclick="returnToAdventureMap()"
+style="margin-bottom:25px;">
+  ← Volver a nuestra leyenda
+</button>
  <p class="subtitle">✦ CAPÍTULO I ✦</p>
 
  <h2>El origen de nuestra aventura</h2>
@@ -1062,13 +1098,138 @@ function render(){
  });
 
 }
+async function returnToAdventureMap() {
 
-function start(){
+  if (!currentUser) return;
 
- if(!currentUser)return;
+  hide("chapter");
+  show("welcome");
 
- hide("welcome");
- show("chapter");
+  await start();
+
+}
+async function start() {
+
+  if (!currentUser) return;
+
+  const userId = currentUser.id;
+  const hearts = document.getElementById("adventureHearts");
+  const list = document.getElementById("adventureChapterList");
+  const status = document.getElementById("adventureMapStatus");
+
+  show("adventureMap");
+
+  hearts.replaceChildren();
+  list.replaceChildren();
+
+  document.getElementById("adventureHeartCount").textContent = "";
+
+  status.textContent = "Descubriendo nuestra leyenda...";
+
+  try {
+
+    const { data, error } = await db.rpc("get_adventure_chapters");
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    const chapters = data || [];
+
+    const completed = chapters.filter(c => c.completed).length;
+
+    document.getElementById("adventureHeartCount").textContent =
+      completed + " de 12 corazones conquistados";
+
+    const roman = [
+      "I", "II", "III", "IV", "V", "VI",
+      "VII", "VIII", "IX", "X", "XI", "XII"
+    ];
+
+    const months = [
+      "Nov", "Dic", "Ene", "Feb", "Mar", "Abr",
+      "May", "Jun", "Jul", "Ago", "Sep", "Oct"
+    ];
+
+    chapters.forEach(c => {
+
+      const heart = document.createElement("div");
+
+      const symbol = document.createElement("div");
+
+      symbol.textContent = "♥";
+      symbol.style.fontSize = "34px";
+
+      symbol.style.color = c.completed
+        ? "#e75c69"
+        : c.available
+          ? "#d4af37"
+          : "#435548";
+
+      const month = document.createElement("small");
+      month.textContent = months[c.chapter - 1];
+
+      heart.append(symbol, month);
+      hearts.appendChild(heart);
+
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "border:1px solid #9b854d;" +
+        "border-radius:15px;padding:18px;" +
+        "background:rgba(10,30,20,.65);";
+
+      const title = document.createElement("h3");
+
+      title.textContent =
+        "Capítulo " + roman[c.chapter - 1] + " — " + c.title;
+
+      const date = document.createElement("p");
+
+      date.textContent = new Date(c.unlock_at)
+        .toLocaleDateString("es-ES", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          timeZone: "Australia/Sydney"
+        });
+
+      const button = document.createElement("button");
+
+      button.className = "gold";
+
+      button.textContent = c.completed
+        ? "♥ Revivir nuestra aventura"
+        : c.available
+          ? "✦ Comenzar capítulo"
+          : "🔒 Capítulo bloqueado";
+
+      button.disabled = !c.available || c.chapter !== 1;
+
+      if (c.chapter === 1 && c.available) {
+
+        button.onclick = () => {
+          hide("welcome");
+          show("chapter");
+        };
+
+      }
+
+      card.append(title, date, button);
+      list.appendChild(card);
+
+    });
+
+    status.textContent = "";
+
+  } catch (error) {
+
+    console.error(error);
+
+    status.textContent =
+      "No se pudo cargar nuestra leyenda. Inténtalo nuevamente.";
+
+  }
 
 }
 
