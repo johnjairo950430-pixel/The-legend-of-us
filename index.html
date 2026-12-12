@@ -400,7 +400,30 @@ style="width:100%;box-sizing:border-box;"></textarea>
 <p>✦ Cofre 3 ✦</p>
 <textarea id="adminChest3" rows="3"
 style="width:100%;box-sizing:border-box;"></textarea>
+<div style="margin-top:20px;">
 
+  <label for="adminSecretWord">
+    Palabra secreta del capítulo
+  </label>
+
+  <input type="text"
+         id="adminSecretWord"
+         placeholder="Escribe la palabra secreta"
+         autocomplete="off"
+         style="width:100%;">
+
+</div>
+
+<div style="margin:20px 0;">
+
+  <label for="adminPublished">
+    <input type="checkbox"
+           id="adminPublished"
+           style="width:auto;">
+    Publicar capítulo
+  </label>
+
+</div>
 <button class="gold" id="adminSaveButton" disabled>
 ✦ Guardar capítulo ✦
 </button>
@@ -670,7 +693,11 @@ async function loadAdminChapters() {
   );
 
   if (!chapter) return;
+document.getElementById("adminSecretWord").value =
+  chapter.secret_word || "";
 
+document.getElementById("adminPublished").checked =
+  chapter.published === true;
   document.getElementById("adminTitle").value =
     chapter.title || "";
 
@@ -727,7 +754,9 @@ async function loadAdminChapters() {
       p_unlock_date: date,
       p_chest_1: document.getElementById("adminChest1").value.trim(),
       p_chest_2: document.getElementById("adminChest2").value.trim(),
-      p_chest_3: document.getElementById("adminChest3").value.trim()
+      p_chest_3: document.getElementById("adminChest3").value.trim(),
+p_secret_word: document.getElementById("adminSecretWord").value.trim(),
+p_published: document.getElementById("adminPublished").checked
     });
 
     if (error) throw error;
