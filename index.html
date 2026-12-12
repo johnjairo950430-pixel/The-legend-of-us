@@ -330,13 +330,40 @@ main{max-width:1120px;padding:24px 16px 160px}
 
   <p>Desde aquí comienza la magia de nuestra historia.</p>
 
-  <h3>Próximas aventuras</h3>
+  <h3>✦ Editor de aventuras ✦</h3>
 
-  <p>Capítulo I — Noviembre 2026</p>
-  <p>Capítulo II — Diciembre 2026</p>
-  <p>Capítulo III — Enero 2027</p>
-  <p>Capítulo IV — Febrero 2027</p>
-  <p>Capítulo V — Marzo 2027</p>
+<p>Selecciona el capítulo que deseas preparar.</p>
+
+<select id="adminChapterSelect"></select>
+
+<p>Título del capítulo</p>
+<input type="text" id="adminTitle"
+style="width:100%;">
+
+<p>Historia del capítulo</p>
+<textarea id="adminDescription" rows="6"
+style="width:100%;box-sizing:border-box;"></textarea>
+
+<p>Fecha de desbloqueo</p>
+<input type="date" id="adminUnlockDate">
+
+<p>✦ Cofre 1 ✦</p>
+<textarea id="adminChest1" rows="3"
+style="width:100%;box-sizing:border-box;"></textarea>
+
+<p>✦ Cofre 2 ✦</p>
+<textarea id="adminChest2" rows="3"
+style="width:100%;box-sizing:border-box;"></textarea>
+
+<p>✦ Cofre 3 ✦</p>
+<textarea id="adminChest3" rows="3"
+style="width:100%;box-sizing:border-box;"></textarea>
+
+<button class="gold" id="adminSaveButton" disabled>
+✦ Guardar capítulo ✦
+</button>
+
+<p id="adminStatus" role="status"></p>
 
   <button class="gold" onclick="closeAdminPanel()">
     Volver al portal
@@ -535,16 +562,153 @@ function hide(id){
  document.getElementById(id)
  .classList.add("hidden");
 }
-function openAdminPanel() {
-    if (currentUser?.app_metadata?.adventure_role !== "admin") {
-        return;
+async function openAdminPanel() {
+  if (currentUser?.app_metadata?.adventure_role !== "admin") {
+    return;
+  }
+
+  hide("welcome");
+  hide("chapter");
+  show("adminPanel");
+
+  await loadAdminChapters();
+}
+let adminChapters = [];
+
+async function loadAdminChapters() {
+  if (currentUser?.app_metadata?.adventure_role !== "admin") return;
+
+  const select = document.getElementById("adminChapterSelect");
+  const status = document.getElementById("adminStatus");
+  const button = document.getElementById("adminSaveButton");
+
+  button.disabled = true;
+  select.disabled = true;
+  status.textContent = "Cargando capítulos...";
+  select.replaceChildren();
+  adminChapters = [];
+
+  try {
+    const { data, error } = await db
+      .from("adventure_chapters")
+      .select("*")
+      .order("chapter", { ascending: true });
+
+    if (error) throw error;
+
+    adminChapters = data || [];
+
+    adminChapters.forEach(chapter => {
+      const option = document.createElement("option");
+      option.value = chapter.chapter;
+      option.textContent = "Capítulo " + chapter.chapter + " — " + chapter.title;
+      select.appendChild(option);
+    });
+
+    select.onchange = fillAdminChapter;
+
+    if (adminChapters.length > 0) {
+      select.disabled = false;
+      fillAdminChapter();
+      status.textContent = "✦ Capítulos cargados correctamente ✦";
+    } else {
+      status.textContent = "No hay capítulos disponibles.";
     }
 
-    hide("welcome");
-    hide("chapter");
-    show("adminPanel");
+  } catch (error) {
+    console.error(error);
+    status.textContent = "No se pudieron cargar los capítulos.";
+  }
+}
+ function fillAdminChapter() {
+  const select = document.getElementById("adminChapterSelect");
+
+  const chapter = adminChapters.find(
+    item => item.chapter === Number(select.value)
+  );
+
+  if (!chapter) return;
+
+  document.getElementById("adminTitle").value =
+    chapter.title || "";
+
+  document.getElementById("adminDescription").value =
+    chapter.description || "";
+
+  document.getElementById("adminUnlockDate").value =
+    chapter.unlock_at
+      ? new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Australia/Sydney",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).format(new Date(chapter.unlock_at))
+      : "";
+
+  document.getElementById("adminChest1").value =
+    chapter.chest_1 || "";
+
+  document.getElementById("adminChest2").value =
+    chapter.chest_2 || "";
+
+  document.getElementById("adminChest3").value =
+    chapter.chest_3 || "";
+
+  document.getElementById("adminSaveButton").disabled = false;
+}
+ async function saveAdminChapter() {
+  if (currentUser?.app_metadata?.adventure_role !== "admin") return;
+
+  const select = document.getElementById("adminChapterSelect");
+  const button = document.getElementById("adminSaveButton");
+  const status = document.getElementById("adminStatus");
+
+  const chapterNumber = Number(select.value);
+
+  const title = document.getElementById("adminTitle").value.trim();
+  const date = document.getElementById("adminUnlockDate").value;
+
+  if (!title || !date || !chapterNumber) {
+    status.textContent = "Completa el título y la fecha.";
+    return;
+  }
+
+  button.disabled = true;
+  select.disabled = true;
+  status.textContent = "Guardando capítulo...";
+
+  try {
+    const { data, error } = await db.rpc("save_adventure_chapter", {
+      p_chapter: chapterNumber,
+      p_title: title,
+      p_description: document.getElementById("adminDescription").value.trim(),
+      p_unlock_date: date,
+      p_chest_1: document.getElementById("adminChest1").value.trim(),
+      p_chest_2: document.getElementById("adminChest2").value.trim(),
+      p_chest_3: document.getElementById("adminChest3").value.trim()
+    });
+
+    if (error) throw error;
+    if (data !== true) throw new Error("No se guardó el capítulo.");
+
+    await loadAdminChapters();
+
+    select.value = String(chapterNumber);
+    fillAdminChapter();
+
+    status.textContent = "♥ Capítulo guardado correctamente.";
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "No se pudo guardar el capítulo.";
+  } finally {
+    button.disabled = false;
+    select.disabled = false;
+  }
 }
 
+document.getElementById("adminSaveButton")
+  .addEventListener("click", saveAdminChapter);
 function closeAdminPanel() {
     hide("adminPanel");
 
