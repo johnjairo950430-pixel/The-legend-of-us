@@ -311,9 +311,38 @@ main{max-width:1120px;padding:24px 16px 160px}
  <button class="gold" onclick="start()">
  Comenzar nuestra aventura ✦
  </button>
+<div id="adminAccess" class="hidden"
+     style="margin-top:25px;">
+
+  <p>✦ El guardián de nuestra leyenda ✦</p>
+
+  <button class="gold" onclick="openAdminPanel()">
+    ⚙ Panel del creador
+  </button>
+
+</div>
+</section>
+<section class="panel hidden" id="adminPanel">
+
+  <p class="subtitle">✦ ACCESO PRIVADO ✦</p>
+
+  <h2>El santuario de Floki</h2>
+
+  <p>Desde aquí comienza la magia de nuestra historia.</p>
+
+  <h3>Próximas aventuras</h3>
+
+  <p>Capítulo I — Noviembre 2026</p>
+  <p>Capítulo II — Diciembre 2026</p>
+  <p>Capítulo III — Enero 2027</p>
+  <p>Capítulo IV — Febrero 2027</p>
+  <p>Capítulo V — Marzo 2027</p>
+
+  <button class="gold" onclick="closeAdminPanel()">
+    Volver al portal
+  </button>
 
 </section>
-
 <section class="panel hidden" id="chapter">
 
  <p class="subtitle">✦ CAPÍTULO I ✦</p>
@@ -506,7 +535,23 @@ function hide(id){
  document.getElementById(id)
  .classList.add("hidden");
 }
+function openAdminPanel() {
+    if (currentUser?.app_metadata?.adventure_role !== "admin") {
+        return;
+    }
 
+    hide("welcome");
+    hide("chapter");
+    show("adminPanel");
+}
+
+function closeAdminPanel() {
+    hide("adminPanel");
+
+    if (currentUser) {
+        show("welcome");
+    }
+}
 function resetChapter(){
  chosen=-1;
  hide("challenge");
@@ -526,7 +571,13 @@ async function enter(user) {
   hide("chapter");
   hide("welcome");
   show("logoutButton");
+hide("adminPanel");
 
+if (user.app_metadata?.adventure_role === "admin") {
+    show("adminAccess");
+} else {
+    hide("adminAccess");
+}
   show("photoForm");
 
   document.getElementById("photoForm").reset();
@@ -652,6 +703,8 @@ async function logout(){
 
  currentUser=null;
  resetChapter();
+ hide("adminPanel");
+hide("adminAccess");
  hide("chapterDiary");
 
 diaryMemoryId = null;
