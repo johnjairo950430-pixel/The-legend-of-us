@@ -218,6 +218,36 @@ main{max-width:1120px;padding:24px 16px 160px}
 @keyframes treasure{50%{transform:scale(1.15) rotate(-4deg)}}
 @media(max-width:600px){#login{aspect-ratio:auto;min-height:540px;background-size:auto 100%;background-position:center}#loginForm{margin-bottom:24px}.guardian{font-size:12px;max-width:185px}.floki img{width:100px}.bebe img{width:65px}.bebe{bottom:20px}.chest span{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+ /* Diseño del diario de nuestra aventura */
+
+#chapterDiary textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #0b1e16;
+  color: #f0e2b8;
+  border: 1px solid #b89b60;
+  border-radius: 12px;
+  padding: 16px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 110px;
+}
+
+#chapterDiary textarea::placeholder {
+  color: #b5b39a;
+}
+
+#chapterDiary textarea:focus {
+  outline: none;
+  border-color: #ffd780;
+  box-shadow: 0 0 15px #ffd78033;
+}
+
+#chapterDiary {
+  margin-top: 35px;
+}
 </style>
 </head>
 
