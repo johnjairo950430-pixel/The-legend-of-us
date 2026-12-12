@@ -388,7 +388,7 @@ style="width:100%;box-sizing:border-box;"></textarea>
 
 <p>Fecha de desbloqueo</p>
 <input type="date" id="adminUnlockDate">
-
+<div id="adminOriginalRewards">
 <p>✦ Cofre 1 ✦</p>
 <textarea id="adminChest1" rows="3"
 style="width:100%;box-sizing:border-box;"></textarea>
@@ -400,6 +400,26 @@ style="width:100%;box-sizing:border-box;"></textarea>
 <p>✦ Cofre 3 ✦</p>
 <textarea id="adminChest3" rows="3"
 style="width:100%;box-sizing:border-box;"></textarea>
+ </div>
+ <div id="adminNewRewardSection" class="hidden">
+
+  <h3>✦ Nueva recompensa del mes ✦</h3>
+
+  <p>Los otros dos regalos se heredarán automáticamente del capítulo anterior.</p>
+
+  <p>Nombre de la nueva recompensa</p>
+
+  <textarea id="adminNewRewardTitle" rows="2"
+  style="width:100%;box-sizing:border-box;"
+  placeholder="Nombre del nuevo regalo"></textarea>
+
+  <p>Descripción de la nueva recompensa</p>
+
+  <textarea id="adminNewRewardDescription" rows="4"
+  style="width:100%;box-sizing:border-box;"
+  placeholder="Describe la nueva aventura"></textarea>
+
+</div>
 <div style="margin-top:20px;">
 
   <label for="adminSecretWord">
@@ -693,6 +713,19 @@ async function loadAdminChapters() {
   );
 
   if (!chapter) return;
+  if (Number(chapter.chapter) === 1) {
+  show("adminOriginalRewards");
+  hide("adminNewRewardSection");
+} else {
+  hide("adminOriginalRewards");
+  show("adminNewRewardSection");
+}
+
+document.getElementById("adminNewRewardTitle").value =
+  chapter.new_reward_title || "";
+
+document.getElementById("adminNewRewardDescription").value =
+  chapter.new_reward_description || "";
 document.getElementById("adminSecretWord").value =
   chapter.secret_word || "";
 
@@ -755,6 +788,8 @@ document.getElementById("adminPublished").checked =
       p_chest_1: document.getElementById("adminChest1").value.trim(),
       p_chest_2: document.getElementById("adminChest2").value.trim(),
       p_chest_3: document.getElementById("adminChest3").value.trim(),
+     p_new_reward_title: document.getElementById("adminNewRewardTitle").value.trim(),
+p_new_reward_description: document.getElementById("adminNewRewardDescription").value.trim(),
 p_secret_word: document.getElementById("adminSecretWord").value.trim(),
 p_published: document.getElementById("adminPublished").checked
     });
