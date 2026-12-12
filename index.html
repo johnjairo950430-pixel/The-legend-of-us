@@ -399,14 +399,7 @@ sube una fotografía de nuestro recuerdo.</p>
     style="width:100%;box-sizing:border-box;">
   </textarea>
 
-  <p>¿Qué te hubiera gustado o qué podríamos
-  mejorar en nuestra próxima aventura?</p>
-
-  <textarea id="diaryWish"
-    rows="4"
-    placeholder="Me gustaría que..."
-    style="width:100%;box-sizing:border-box;">
-  </textarea>
+  
 
   <p>No hay respuestas correctas o incorrectas.
   Solo quiero conocerte un poquito más.</p>
@@ -635,7 +628,7 @@ diaryMemoryId = null;
 
 document.getElementById("diaryFeeling").value = "";
 document.getElementById("diaryFavorite").value = "";
-document.getElementById("diaryWish").value = "";
+
 document.getElementById("diaryStatus").textContent = "";
 document.getElementById("saveDiaryButton").disabled = true;
 
@@ -937,7 +930,7 @@ async function loadDiary() {
 
   document.getElementById("diaryFeeling").value = "";
   document.getElementById("diaryFavorite").value = "";
-  document.getElementById("diaryWish").value = "";
+  
 
   status.textContent = "Cargando nuestro diario...";
 
@@ -966,8 +959,7 @@ async function loadDiary() {
       document.getElementById("diaryFavorite").value =
         memory.favorite || "";
 
-      document.getElementById("diaryWish").value =
-        memory.wish || "";
+
 
       status.textContent =
         "♥ Tus palabras forman parte de nuestra historia.";
@@ -993,16 +985,15 @@ async function saveDiary() {
   const button = document.getElementById("saveDiaryButton");
   const status = document.getElementById("diaryStatus");
 
-  const memory = {
+ const memory = {
     feeling: document.getElementById("diaryFeeling").value.trim(),
-    favorite: document.getElementById("diaryFavorite").value.trim(),
-    wish: document.getElementById("diaryWish").value.trim()
-  };
+    favorite: document.getElementById("diaryFavorite").value.trim()
+};
 
-  if (!memory.feeling && !memory.favorite && !memory.wish) {
+if (!memory.feeling && !memory.favorite) {
     status.textContent = "Escribe al menos un pequeño recuerdo.";
     return;
-  }
+}
 
   button.disabled = true;
   status.textContent = "Guardando nuestras memorias...";
