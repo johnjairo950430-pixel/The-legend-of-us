@@ -1845,20 +1845,61 @@ if (selected && chapterTwoUnlocked) {
     button.type = "button";
     button.disabled = !solved && !available;
 
-    button.style.cssText = `
-      width:75px;
-      height:95px;
-      border:2px solid ${stone.color};
-      border-radius:18px;
-      background:#10271f;
-      color:${stone.color};
-      font-size:30px;
-      opacity:${solved || available ? 1 : 0.35};
-      box-shadow:${solved ? "0 0 25px " + stone.color : "none"};
-      cursor:${solved || available ? "pointer" : "default"};
-    `;
+    
+button.style.cssText = `
+  width:75px;
+  height:105px;
+  border:1px solid ${stone.color};
+  border-radius:18px;
+  background:#10271f;
+  padding:5px;
+  opacity:${solved || available ? 1 : 0.30};
+  box-shadow:${solved ? "0 0 25px " + stone.color : "none"};
+  cursor:${solved || available ? "pointer" : "default"};
+`;
 
-    button.textContent = solved ? "✦" : available ? "◆" : "🔒";
+button.innerHTML = `
+  <svg viewBox="0 0 90 110" width="100%" height="100%">
+    <path
+      d="M45 5 L73 34 L65 80 L45 103 L19 79 L14 34 Z"
+      fill="${stone.color}"
+      fill-opacity="${solved ? 0.65 : 0.20}"
+      stroke="${stone.color}"
+      stroke-width="2"
+    />
+    <path
+      d="M45 5 L32 38 L45 103 L58 38 Z"
+      fill="${stone.color}"
+      fill-opacity="0.55"
+    />
+    <path
+      d="M14 34 L32 38 L58 38 L73 34"
+      fill="none"
+      stroke="${stone.color}"
+    />
+    ${solved ? `
+      <path
+        d="M45 26 L49 45 L61 50 L49 55 L45 74 L41 55 L29 50 L41 45 Z"
+        fill="#ffffff"
+      />
+    ` : ""}
+  </svg>
+`;
+
+if (available && !solved &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  button.animate(
+    [
+      { boxShadow: "0 0 5px " + stone.color },
+      { boxShadow: "0 0 22px " + stone.color },
+      { boxShadow: "0 0 5px " + stone.color }
+    ],
+    {
+      duration: 2000,
+      iterations: Infinity
+    }
+  );
+}
 
     button.title = stone.title;
 
