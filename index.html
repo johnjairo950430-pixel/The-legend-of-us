@@ -647,6 +647,117 @@ style="width:100%;box-sizing:border-box;"></textarea>
 
     <h3>Dos jugadores. Una historia.</h3>
 
+<div id="chapterTwoMemories">
+
+  <hr style="margin:35px 0; opacity:0.3;">
+
+  <p class="subtitle">✦ NUESTROS RECUERDOS ✦</p>
+
+  <h2>Momentos que se convierten en leyenda</h2>
+
+  <p>
+    Porque los mejores tesoros no siempre
+    están dentro de un cofre.
+  </p>
+
+ <form id="chapterTwoPhotoForm"
+      onsubmit="uploadChapterTwoEvidence(event)">
+
+    <input
+      type="file"
+      id="chapterTwoEvidencePhoto"
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+      required
+    >
+
+    <p style="font-size:13px; opacity:0.7;">
+      Puedes seleccionar varias fotografías.
+      Máximo 10 MB por fotografía.
+    </p>
+
+    <button class="gold" type="submit">
+      Guardar nuestros recuerdos
+    </button>
+
+  </form>
+
+  <p id="chapterTwoPhotoStatus" role="status"></p>
+
+  <div id="chapterTwoAlbum">
+
+    <h3>Nuestro álbum de diciembre</h3>
+
+    <p id="chapterTwoPhotoCount">
+      0 recuerdos guardados
+    </p>
+
+    <div
+      id="chapterTwoPhotoGallery"
+      style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+        gap:15px;
+        margin-top:20px;
+      "
+    ></div>
+
+  </div>
+
+<div id="chapterTwoDiary" class="hidden">
+
+  <hr style="margin:35px 0; opacity:0.3;">
+
+  <p class="subtitle">✦ NUESTRO DIARIO ✦</p>
+
+  <h2>Palabras que el tiempo no borrará</h2>
+
+  <p>
+    Las fotografías guardan lo que vivimos.
+    Las palabras guardan lo que sentimos.
+  </p>
+
+  <form id="chapterTwoDiaryForm"
+      onsubmit="saveChapterTwoMemory(event)">
+
+    <textarea
+      id="chapterTwoDiaryMessage"
+      rows="5"
+      maxlength="2000"
+      placeholder="¿Qué te gustaría recordar de nuestra aventura?"
+      style="width:100%; box-sizing:border-box;"
+      required
+    ></textarea>
+
+    <button class="gold" type="submit">
+      Guardar en nuestra leyenda
+    </button>
+
+  </form>
+
+  <p id="chapterTwoDiaryStatus" role="status"></p>
+
+  <div id="chapterTwoDiaryEntries"></div>
+
+</div>
+
+  <div id="chapterTwoCompleted" class="hidden">
+
+    <h2 style="color:#e7c87c;">♥ ♥</h2>
+
+    <h3>Segundo corazón conquistado</h3>
+
+    <p>Dos capítulos. Una misma leyenda.</p>
+
+    <p>
+      Nuestra próxima aventura comenzará
+      el 20 de enero de 2027.
+    </p>
+
+  </div>
+
+</div>
+
   </div>
 
 </div>
@@ -1054,6 +1165,442 @@ async function unlockChapterTwoChest(event) {
 
 }
 
+async function uploadChapterTwoEvidence(event) {
+
+  event.preventDefault();
+
+  if (!currentUser || !chapterTwoUnlocked) return;
+
+  const userId = currentUser.id;
+  const form = event.currentTarget;
+
+  const input = document.getElementById(
+    "chapterTwoEvidencePhoto"
+  );
+
+  const status = document.getElementById(
+    "chapterTwoPhotoStatus"
+  );
+
+  const button = form.querySelector("button");
+
+  if (button.disabled) return;
+
+  const files = Array.from(input.files);
+
+  const extensions = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  };
+
+  if (!files.length) return;
+
+  for (const file of files) {
+
+    if (!extensions[file.type]) {
+      status.textContent =
+        "Selecciona fotografías JPG, PNG o WEBP.";
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      status.textContent =
+        "Cada fotografía debe pesar máximo 10 MB.";
+      return;
+    }
+
+  }
+
+  button.disabled = true;
+
+  let saved = 0;
+
+  try {
+
+    const { data: progress, error: progressError } =
+      await db
+        .from("adventure_progress")
+        .select("completed, unlocked")
+        .eq("user_id", userId)
+        .eq("chapter", 2)
+        .single();
+
+    if (progressError) throw progressError;
+
+    if (currentUser?.id !== userId) return;
+
+    if (!progress.unlocked) {
+      throw new Error("Tesoro bloqueado");
+    }
+
+    let completed = progress.completed === true;
+
+    for (const file of files) {
+
+      if (currentUser?.id !== userId) return;
+
+      status.textContent =
+        "Guardando recuerdo " +
+        (saved + 1) + " de " + files.length + "...";
+
+      const path =
+        userId + "/chapter-2/" +
+        crypto.randomUUID() + "." +
+        extensions[file.type];
+
+      const { error: uploadError } =
+        await db.storage
+          .from("adventure-photos")
+          .upload(path, file);
+
+      if (uploadError) throw uploadError;
+
+      saved++;
+
+      if (currentUser?.id !== userId) return;
+
+      if (!completed) {
+
+        const { data, error } = await db.rpc(
+          "complete_chapter",
+          {
+            p_chapter: 2,
+            p_photo_path: path
+          }
+        );
+
+        if (error) throw error;
+
+        if (data !== true) {
+          throw new Error(
+            "No se pudo completar el capítulo"
+          );
+        }
+
+        completed = true;
+
+      }
+
+      if (currentUser?.id !== userId) return;
+
+     if (completed) {
+  show("chapterTwoCompleted");
+  show("chapterTwoDiary");
+  await loadChapterTwoDiary();
+
+  if (currentUser?.id !== userId) return;
+}
+      }
+
+    }
+
+    form.reset();
+
+    await loadChapterTwoGallery();
+
+    if (currentUser?.id !== userId) return;
+
+    status.textContent =
+      "✦ " + saved +
+      " recuerdos guardados en nuestra leyenda ✦";
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return;
+
+    await loadChapterTwoGallery();
+
+    if (currentUser?.id !== userId) return;
+
+    status.textContent =
+      "Fotografías guardadas: " + saved +
+      ". No se pudo finalizar la operación.";
+
+    console.error(error);
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+}
+
+async function saveChapterTwoMemory(event) {
+
+  event.preventDefault();
+
+  if (!currentUser || !chapterTwoUnlocked) return;
+
+  const userId = currentUser.id;
+  const form = event.currentTarget;
+
+  const input = document.getElementById(
+    "chapterTwoDiaryMessage"
+  );
+
+  const status = document.getElementById(
+    "chapterTwoDiaryStatus"
+  );
+
+  const button = form.querySelector("button");
+  const message = input.value.trim();
+
+  if (!message || button.disabled) return;
+
+  if (message.length > 2000) {
+    status.textContent =
+      "El mensaje debe tener máximo 2000 caracteres.";
+    return;
+  }
+
+  button.disabled = true;
+
+  status.textContent =
+    "Escribiendo en nuestra leyenda...";
+
+  try {
+
+    const { data: progress, error: progressError } =
+      await db
+        .from("adventure_progress")
+        .select("completed")
+        .eq("user_id", userId)
+        .eq("chapter", 2)
+        .single();
+
+    if (progressError) throw progressError;
+
+    if (currentUser?.id !== userId) return;
+
+    if (!progress.completed) {
+      status.textContent =
+        "Primero debemos completar nuestra aventura.";
+      return;
+    }
+
+    const { error } = await db
+      .from("adventure_memories")
+      .insert({
+        user_id: userId,
+        chapter: 2,
+        message: message
+      });
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    form.reset();
+
+    status.textContent =
+      "✦ Un nuevo recuerdo en nuestra leyenda ✦";
+
+    await loadChapterTwoDiary();
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return;
+
+    status.textContent =
+      "No pudimos guardar tu recuerdo. " +
+      "Inténtalo nuevamente.";
+
+    console.error(error);
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+}
+
+async function loadChapterTwoDiary() {
+
+  if (!currentUser || !chapterTwoUnlocked) return;
+
+  const userId = currentUser.id;
+
+  const entries = document.getElementById(
+    "chapterTwoDiaryEntries"
+  );
+
+  const status = document.getElementById(
+    "chapterTwoDiaryStatus"
+  );
+
+  entries.replaceChildren();
+
+  try {
+
+    const { data, error } = await db
+      .from("adventure_memories")
+      .select("message, created_at")
+      .eq("user_id", userId)
+      .eq("chapter", 2)
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    if (!data || data.length === 0) {
+
+      entries.textContent =
+        "Nuestra historia todavía tiene páginas por escribir.";
+
+      return;
+
+    }
+
+    for (const memory of data) {
+
+      const card = document.createElement("div");
+
+      card.style.padding = "20px";
+      card.style.marginTop = "15px";
+      card.style.border = "1px solid #85734a";
+      card.style.borderRadius = "12px";
+      card.style.background = "#14271f";
+
+      const date = document.createElement("p");
+
+      date.style.color = "#e7c87c";
+      date.style.fontSize = "13px";
+
+      date.textContent = new Date(
+        memory.created_at
+      ).toLocaleDateString("es-ES", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Australia/Sydney"
+      });
+
+      const message = document.createElement("p");
+
+      message.style.whiteSpace = "pre-wrap";
+      message.style.overflowWrap = "anywhere";
+      message.textContent = memory.message;
+
+      card.append(date, message);
+
+      entries.appendChild(card);
+
+    }
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return;
+
+    status.textContent =
+      "No pudimos recuperar nuestros recuerdos.";
+
+    console.error(error);
+
+  }
+
+}
+
+async function loadChapterTwoGallery() {
+
+  if (!currentUser || !chapterTwoUnlocked) return;
+
+  const userId = currentUser.id;
+
+  const gallery = document.getElementById(
+    "chapterTwoPhotoGallery"
+  );
+
+  const count = document.getElementById(
+    "chapterTwoPhotoCount"
+  );
+
+  const folder = userId + "/chapter-2";
+
+  gallery.replaceChildren();
+
+  count.textContent = "Recuperando nuestros recuerdos...";
+
+  try {
+
+    const { data, error } = await db.storage
+      .from("adventure-photos")
+      .list(folder, {
+        limit: 100,
+        sortBy: {
+          column: "created_at",
+          order: "asc"
+        }
+      });
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    const photos = (data || []).filter(
+      photo => photo.id
+    );
+
+    count.textContent =
+      photos.length + " recuerdos guardados";
+
+    for (const photo of photos) {
+
+      const { data: signed, error: signedError } =
+        await db.storage
+          .from("adventure-photos")
+          .createSignedUrl(
+            folder + "/" + photo.name,
+            3600
+          );
+
+      if (currentUser?.id !== userId) return;
+
+      if (signedError || !signed?.signedUrl) {
+        continue;
+      }
+
+      const image = document.createElement("img");
+
+      image.src = signed.signedUrl;
+      image.alt = "Un recuerdo de nuestra aventura";
+      image.loading = "lazy";
+
+      image.style.width = "100%";
+      image.style.height = "180px";
+      image.style.objectFit = "cover";
+      image.style.borderRadius = "12px";
+      image.style.border = "1px solid #c5a45e";
+      image.style.cursor = "pointer";
+
+      image.onclick = () => {
+        window.open(
+          signed.signedUrl,
+          "_blank",
+          "noopener,noreferrer"
+        );
+      };
+
+      gallery.appendChild(image);
+
+    }
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return;
+
+    count.textContent =
+      "No pudimos recuperar nuestros recuerdos.";
+
+    console.error(error);
+
+  }
+
+}
+
 async function loadChapterTwoReward() {
 
   if (!currentUser) return false;
@@ -1098,6 +1645,34 @@ async function loadChapterTwoReward() {
     show("chapterTwoReward");
 
     renderChapterTwoChests();
+
+hide("chapterTwoCompleted");
+
+const { data: chapterProgress, error: chapterError } =
+  await db
+    .from("adventure_progress")
+    .select("completed")
+    .eq("user_id", userId)
+    .eq("chapter", 2)
+    .single();
+
+if (chapterError) throw chapterError;
+
+if (currentUser?.id !== userId) return false;
+
+hide("chapterTwoDiary");
+
+if (chapterProgress.completed === true) {
+  show("chapterTwoCompleted");
+  show("chapterTwoDiary");
+  await loadChapterTwoDiary();
+
+  if (currentUser?.id !== userId) return false;
+}
+
+await loadChapterTwoGallery();
+
+if (currentUser?.id !== userId) return false;
 
     status.textContent =
       "✦ Has descubierto tu tesoro ✦";
