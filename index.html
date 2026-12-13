@@ -2053,13 +2053,42 @@ loadStoneHints(false);
 
     if (currentUser?.id !== userId) return;
 
-    if (data !== true) {
-      if (activeStone === number) {
-        status.textContent =
-          "La piedra sigue dormida. Inténtalo nuevamente.";
-      }
-      return;
-    }
+   
+if (data !== true) {
+  if (activeStone === number) {
+
+    const flokiMessages = [
+      "Mmm… creo que mis patitas saben algo que tú todavía no recuerdas.",
+      "¿Segura, aventurera? Hasta mis orejitas dudan de esa respuesta.",
+      "John me contó este secreto, pero prometí no decir nada… aunque soy fácil de sobornar.",
+      "Una galletita podría mejorar considerablemente mi memoria.",
+      "¡Casi! Bueno… quizás no tanto.",
+      "¿Quieres que llame a John? Jajaja, tranquila, no soy tan chismoso.",
+      "Mis patitas están intentando no escribir la respuesta por ti.",
+      "Voy a fingir que no he visto esa respuesta. Inténtalo nuevamente.",
+      "John dijo que eras muy inteligente. No me hagas quedar mal con él.",
+      "Tengo la respuesta en la punta de la lengua… pero me la acabo de tragar.",
+      "¡Ups! Hasta la piedra se rio un poquito.",
+      "Por un abrazo y dos galletitas podríamos negociar una pista.",
+      "No pongas esa carita. Sabes que no puedo resistirme.",
+      "Podría darte la respuesta, pero perdería mi trabajo como guardián.",
+      "Entre tú y yo, creo que John disfruta poniéndote estos acertijos."
+    ];
+
+    const availableMessages = flokiMessages.filter(
+      message => message !== status.dataset.lastFlokiMessage
+    );
+
+    const randomMessage = availableMessages[
+      Math.floor(Math.random() * availableMessages.length)
+    ];
+
+    status.dataset.lastFlokiMessage = randomMessage;
+    status.textContent = "🐾 Floki: " + randomMessage;
+  }
+  return;
+}
+
 
     if (!solvedStones.includes(number)) {
       solvedStones.push(number);
