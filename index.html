@@ -582,6 +582,75 @@ style="width:100%;box-sizing:border-box;"></textarea>
 
   </div>
 
+<div id="chapterTwoTreasures" class="hidden">
+
+  <p class="subtitle">✦ LOS TRES TESOROS ✦</p>
+
+  <h2>Una nueva elección</h2>
+
+  <p>
+    Dos tesoros del pasado regresan a nuestro camino.
+    Un nuevo tesoro espera ser descubierto.
+  </p>
+
+  <p>
+    Tres caminos. Tres aventuras.
+    Una sola elección.
+  </p>
+
+  <div class="chests" id="chapterTwoChests"></div>
+
+  <p id="chapterTwoChestStatus" role="status"></p>
+
+  <div id="chapterTwoChallenge" class="hidden">
+
+    <h2>El secreto de nuestra aventura</h2>
+
+    <p>
+      En mundos diferentes hemos vivido nuestras
+      propias aventuras. No siempre tendremos las
+      mismas habilidades, ni pensaremos de la misma
+      manera, pero podremos aprender a complementarnos.
+    </p>
+
+    <p>
+      Cuando dos jugadores deciden afrontar juntos
+      lo que venga, ¿en qué se convierten?
+    </p>
+
+    <form id="chapterTwoUnlockForm"
+      onsubmit="unlockChapterTwoChest(event)">
+
+      <input
+        id="chapterTwoWord"
+        placeholder="Palabra secreta"
+        required
+      >
+
+      <button class="gold" type="submit">
+        Abrir mi tesoro
+      </button>
+
+    </form>
+
+    <p id="chapterTwoUnlockStatus" role="status"></p>
+
+  </div>
+
+  <div id="chapterTwoReward" class="hidden">
+
+    <p class="subtitle">✦ TESORO DESCUBIERTO ✦</p>
+
+    <h2 id="chapterTwoRewardTitle"></h2>
+
+    <p id="chapterTwoRewardText"></p>
+
+    <h3>Dos jugadores. Una historia.</h3>
+
+  </div>
+
+</div>
+
 </section>
 
 
@@ -817,6 +886,372 @@ const chapterTwoStones = [
 let activeStone = 1;
 let solvedStones = [];
 let hintTimer = null;
+ 
+let chapterTwoChosen = 0;
+let chapterTwoUnlocked = false;
+
+let choosingChapterTwo = false;
+
+async function loadChapterTwoChestProgress() {
+
+  if (!currentUser || solvedStones.length !== 5) {
+    return false;
+  }
+
+  const userId = currentUser.id;
+
+  const status = document.getElementById(
+    "chapterTwoChestStatus"
+  );
+
+  chapterTwoChosen = 0;
+  chapterTwoUnlocked = false;
+
+  hide("chapterTwoChallenge");
+  hide("chapterTwoReward");
+
+  document.getElementById(
+    "chapterTwoChests"
+  ).replaceChildren();
+
+  status.textContent = "Recuperando tu aventura...";
+
+  try {
+
+    const { data, error } = await db
+      .from("adventure_progress")
+      .select("chosen_chest, unlocked, completed")
+      .eq("user_id", userId)
+      .eq("chapter", 2)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return false;
+
+    chapterTwoChosen = data?.chosen_chest || 0;
+    chapterTwoUnlocked = data?.unlocked === true;
+
+    renderChapterTwoChests();
+
+    status.textContent = "";
+
+    if (chapterTwoUnlocked) {
+
+      return await loadChapterTwoReward();
+
+    } else if (chapterTwoChosen !== 0) {
+
+      show("chapterTwoChallenge");
+
+      status.textContent =
+        "✦ Tu elección permanece guardada ✦";
+
+    } else {
+
+      status.textContent =
+        "Elige el tesoro que guiará nuestra próxima aventura.";
+
+    }
+
+    return true;
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return false;
+
+    status.textContent =
+      "No pudimos recuperar tu aventura. " +
+      "Inténtalo nuevamente.";
+
+    console.error(error);
+
+    return false;
+
+  }
+
+}
+
+async function unlockChapterTwoChest(event) {
+
+  event.preventDefault();
+
+  if (
+    !currentUser ||
+    chapterTwoChosen === 0 ||
+    chapterTwoUnlocked
+  ) return;
+
+  const userId = currentUser.id;
+
+  const word = document.getElementById(
+    "chapterTwoWord"
+  ).value.trim();
+
+  const status = document.getElementById(
+    "chapterTwoUnlockStatus"
+  );
+
+  const button =
+    event.currentTarget.querySelector("button");
+
+  if (!word || button.disabled) return;
+
+  button.disabled = true;
+
+  status.textContent =
+    "El tesoro está escuchando...";
+
+  try {
+
+    const { data, error } = await db.rpc(
+      "unlock_chest",
+      {
+        p_chapter: 2,
+        p_word: word
+      }
+    );
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    if (data !== true) {
+
+      status.textContent =
+        "El tesoro sigue cerrado. " +
+        "Escucha a tu corazón e inténtalo nuevamente.";
+
+      return;
+
+    }
+
+    const loaded = await loadChapterTwoReward();
+
+    if (loaded) {
+      status.textContent = "";
+
+      document.getElementById(
+        "chapterTwoWord"
+      ).value = "";
+    }
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return;
+
+    status.textContent =
+      "No pudimos abrir el tesoro. " +
+      "Inténtalo nuevamente.";
+
+    console.error(error);
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+}
+
+async function loadChapterTwoReward() {
+
+  if (!currentUser) return false;
+
+  const userId = currentUser.id;
+
+  const status = document.getElementById(
+    "chapterTwoChestStatus"
+  );
+
+  try {
+
+    const { data, error } = await db.rpc(
+      "get_chosen_reward",
+      {
+        p_chapter: 2
+      }
+    );
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return false;
+
+    if (!data || data.length !== 1) {
+      throw new Error("Tesoro no encontrado");
+    }
+
+    const reward = data[0];
+
+    chapterTwoUnlocked = true;
+
+    document.getElementById(
+      "chapterTwoRewardTitle"
+    ).textContent = reward.reward_title;
+
+    document.getElementById(
+      "chapterTwoRewardText"
+    ).textContent = reward.reward_description;
+
+    hide("chapterTwoChallenge");
+
+    show("chapterTwoReward");
+
+    renderChapterTwoChests();
+
+    status.textContent =
+      "✦ Has descubierto tu tesoro ✦";
+
+    return true;
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return false;
+
+    status.textContent =
+      "No pudimos recuperar tu tesoro. " +
+      "Inténtalo nuevamente.";
+
+    console.error(error);
+
+    return false;
+
+  }
+
+}
+
+async function chooseChapterTwoChest(number) {
+
+  if (
+    !currentUser ||
+    choosingChapterTwo ||
+    chapterTwoChosen !== 0 ||
+    solvedStones.length !== 5
+  ) return;
+
+  if (![1, 2, 3].includes(number)) return;
+
+  const confirmed = window.confirm(
+    "Solo puedes elegir un tesoro. " +
+    "Los otros dos quedarán bloqueados. " +
+    "¿Estás segura de tu elección?"
+  );
+
+  if (!confirmed) return;
+
+  const userId = currentUser.id;
+
+  const status = document.getElementById(
+    "chapterTwoChestStatus"
+  );
+
+  choosingChapterTwo = true;
+
+  status.textContent =
+    "Guardando tu elección...";
+
+  try {
+
+    const { data, error } = await db.rpc(
+      "choose_chest",
+      {
+        p_chapter: 2,
+        p_chest: number
+      }
+    );
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    if (![1, 2, 3].includes(data)) {
+      throw new Error("Elección inválida");
+    }
+
+    chapterTwoChosen = data;
+
+    renderChapterTwoChests();
+
+    status.textContent =
+      "✦ Tu elección ha quedado escrita " +
+      "en nuestra leyenda ✦";
+
+    show("chapterTwoChallenge");
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return;
+
+    status.textContent =
+      "No pudimos guardar tu elección. " +
+      "Inténtalo nuevamente.";
+
+    console.error(error);
+
+  } finally {
+
+    choosingChapterTwo = false;
+
+  }
+
+}
+
+function renderChapterTwoChests() {
+
+  const container =
+    document.getElementById("chapterTwoChests");
+
+  container.replaceChildren();
+
+  for (let i = 1; i <= 3; i++) {
+
+    const button = document.createElement("button");
+
+    const selected = chapterTwoChosen === i;
+
+    const locked =
+      chapterTwoChosen !== 0 && !selected;
+
+    button.type = "button";
+    button.className = "gold";
+
+    button.style.minHeight = "140px";
+    button.style.borderColor = colors[i - 1];
+    button.style.opacity = locked ? "0.35" : "1";
+
+    button.disabled = chapterTwoChosen !== 0;
+
+    const symbol = document.createElement("span");
+
+    symbol.style.display = "block";
+    symbol.style.fontSize = "48px";
+
+    symbol.textContent = locked
+      ? "🔒"
+      : selected && chapterTwoUnlocked
+        ? "✨"
+        : "🧰";
+
+    const label = document.createElement("span");
+
+    label.style.display = "block";
+
+    label.textContent = locked
+      ? "Tesoro bloqueado"
+      : selected
+        ? "Tu tesoro elegido"
+        : "Cofre " + i;
+
+    button.append(symbol, label);
+
+    button.onclick = () => chooseChapterTwoChest(i);
+
+    container.appendChild(button);
+
+  }
+
+}
+
  function renderMagicStones() {
   const container = document.getElementById("magicStones");
   container.replaceChildren();
@@ -860,6 +1295,40 @@ let hintTimer = null;
   if (solvedStones.length === 5) {
     hide("stoneChallenge");
     show("stonesCompleted");
+
+const treasureButton = document.getElementById(
+  "chapterTwoChestsButton"
+);
+
+treasureButton.disabled = false;
+
+treasureButton.onclick = async () => {
+
+  if (!currentUser || solvedStones.length !== 5) {
+    return;
+  }
+
+  treasureButton.disabled = true;
+
+  try {
+
+    show("chapterTwoTreasures");
+
+    await loadChapterTwoChestProgress();
+
+    document.getElementById(
+      "chapterTwoTreasures"
+    ).scrollIntoView({
+      behavior: "smooth"
+    });
+
+  } finally {
+
+    treasureButton.disabled = false;
+
+  }
+
+};
 
     document.getElementById("stonesFinalMessage").textContent =
       "No tienes que conocerlo todo de mí. Yo tampoco pretendo conocerlo todo de ti. Quiero descubrirte en tus días felices, en tus días tristes, cuando estés enojada y cuando necesites silencio. Porque no se trata de saber todas las respuestas, sino de seguir teniendo curiosidad el uno por el otro.";
@@ -1146,6 +1615,30 @@ function startHintCountdown(seconds) {
   hintTimer = null;
 
   solvedStones = [];
+  
+chapterTwoChosen = 0;
+chapterTwoUnlocked = false;
+
+hide("chapterTwoTreasures");
+hide("chapterTwoChallenge");
+hide("chapterTwoReward");
+
+document.getElementById(
+  "chapterTwoChestsButton"
+).disabled = true;
+
+document.getElementById(
+  "chapterTwoChests"
+).replaceChildren();
+
+document.getElementById(
+  "chapterTwoWord"
+).value = "";
+
+document.getElementById(
+  "chapterTwoUnlockStatus"
+).textContent = "";
+
   activeStone = 1;
 
   hide("stoneChallenge");
