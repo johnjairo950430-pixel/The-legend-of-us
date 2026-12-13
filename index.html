@@ -921,7 +921,13 @@ let hintTimer = null;
 
     if (number < 5) {
       show("flokiHints");
-      document.getElementById("revealHintButton").disabled = true;
+     const hintButton = document.getElementById("revealHintButton");
+
+hintButton.disabled = true;
+
+hintButton.onclick = () => loadStoneHints(true);
+
+loadStoneHints(false);
     } else {
       hide("flokiHints");
     }
@@ -995,6 +1001,142 @@ let hintTimer = null;
     button.disabled = false;
   }
 }
+
+async function loadStoneHints(revealNext = false) {
+
+  if (!currentUser || activeStone > 4) return;
+
+  const stone = activeStone;
+  const userId = currentUser.id;
+
+  const button = document.getElementById("revealHintButton");
+  const list = document.getElementById("stoneHintList");
+  const countdown = document.getElementById("hintCountdown");
+
+  clearInterval(hintTimer);
+
+  button.disabled = true;
+  countdown.textContent = "Consultando a Floki...";
+
+  try {
+
+    const { data, error } = await db.rpc(
+      "get_stone_hints",
+      {
+        p_chapter: 2,
+        p_stone: stone,
+        p_reveal_next: revealNext
+      }
+    );
+
+    if (error) throw error;
+
+    const { data: seconds, error: timerError } =
+      await db.rpc("get_stone_hint_timer", {
+        p_chapter: 2,
+        p_stone: stone
+      });
+
+    if (timerError) throw timerError;
+
+    if (
+      currentUser?.id !== userId ||
+      activeStone !== stone ||
+      solvedStones.includes(stone)
+    ) return;
+
+    list.replaceChildren();
+
+    (data || []).forEach(hint => {
+
+      const paragraph = document.createElement("p");
+
+      paragraph.style.color = "#e7c87c";
+      paragraph.style.padding = "12px";
+      paragraph.style.border = "1px solid #74633e";
+      paragraph.style.borderRadius = "10px";
+
+      paragraph.textContent =
+        "✦ Pista " + hint.hint_number +
+        ": " + hint.hint_text;
+
+      list.appendChild(paragraph);
+
+    });
+
+    startHintCountdown(seconds);
+
+  } catch (error) {
+
+    if (
+      currentUser?.id !== userId ||
+      activeStone !== stone ||
+      solvedStones.includes(stone)
+    ) return;
+
+    countdown.textContent =
+      "Floki no pudo responder. Inténtalo nuevamente.";
+
+    button.disabled = false;
+
+    console.error(error);
+
+  }
+
+}
+ 
+function startHintCountdown(seconds) {
+
+  clearInterval(hintTimer);
+
+  const button = document.getElementById("revealHintButton");
+  const countdown = document.getElementById("hintCountdown");
+
+  if (seconds === -1) {
+    button.disabled = true;
+    button.textContent = "Todas las pistas descubiertas";
+    countdown.textContent = "✦ 3 de 3 pistas descubiertas ✦";
+    return;
+  }
+
+  const deadline = Date.now() + seconds * 1000;
+
+  function updateCountdown() {
+
+    const remaining = Math.max(
+      0,
+      Math.ceil((deadline - Date.now()) / 1000)
+    );
+
+    if (remaining === 0) {
+      clearInterval(hintTimer);
+      button.disabled = false;
+      button.textContent = "Pedir una pista a Floki";
+      countdown.textContent = "✦ Una pista está disponible ✦";
+      return;
+    }
+
+    const minutes = String(
+      Math.floor(remaining / 60)
+    ).padStart(2, "0");
+
+    const secs = String(
+      remaining % 60
+    ).padStart(2, "0");
+
+    button.disabled = true;
+    button.textContent = "🔒 Esperando a Floki";
+
+    countdown.textContent =
+      "Próxima pista en " + minutes + ":" + secs;
+
+  }
+
+  hintTimer = setInterval(updateCountdown, 1000);
+  updateCountdown();
+
+}
+
  async function loadStoneProgress() {
   if (!currentUser) return false;
 
@@ -1470,7 +1612,8 @@ function render(){
 
 }
 async function returnToAdventureMap() {
-
+clearInterval(hintTimer);
+hintTimer = null;
   if (!currentUser) return;
 
   hide("chapter");
@@ -1588,12 +1731,12 @@ if (c.available) {
       show("chapter");
     }
 
-    if (c.chapter === 2) {
-      hide("chapter");
-      hide("welcome");
-      show("chapterTwo");
-      renderMagicStones();
-    }
+   if (c.chapter === 2) {
+  hide("chapter");
+  hide("welcome");
+  show("chapterTwo");
+  await loadStoneProgress();
+}
 
   };
 
