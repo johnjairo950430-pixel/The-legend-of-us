@@ -1787,7 +1787,7 @@ function renderChapterTwoChests() {
       chapterTwoChosen !== 0 && !selected;
 
     button.type = "button";
-    button.className = "gold";
+    button.className = "chest";
 
     button.style.minHeight = "140px";
     button.style.borderColor = colors[i - 1];
@@ -1795,16 +1795,22 @@ function renderChapterTwoChests() {
 
     button.disabled = chapterTwoChosen !== 0;
 
-    const symbol = document.createElement("span");
+   const symbol = document.createElement("div");
 
-    symbol.style.display = "block";
-    symbol.style.fontSize = "48px";
+symbol.innerHTML = chestArt(colors[i - 1]);
 
-    symbol.textContent = locked
-      ? "🔒"
-      : selected && chapterTwoUnlocked
-        ? "✨"
-        : "🧰";
+if (selected) {
+  button.classList.add("selected");
+}
+
+if (locked) {
+  button.classList.add("sealed");
+}
+
+if (selected && chapterTwoUnlocked) {
+  symbol.style.filter =
+    "drop-shadow(0 0 15px #e7c87c)";
+}
 
     const label = document.createElement("span");
 
