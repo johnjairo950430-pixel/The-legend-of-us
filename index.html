@@ -290,6 +290,82 @@ main{max-width:1120px;padding:24px 16px 160px}
   color: #f0d18a;
   margin-top: 30px;
 }
+ /* PROLOGUE - THE GUARDIAN THROUGH TIME */
+
+#guardianPrologue {
+  max-width: 850px;
+  margin: 25px auto;
+  padding: 25px;
+  background: linear-gradient(145deg, #101c17, #080f0c);
+  border: 1px solid #b99b60;
+  border-radius: 20px;
+  box-shadow: 0 0 40px #c5a05930;
+  text-align: center;
+  color: #f5e8bd;
+}
+
+#guardianPrologue h2 {
+  color: #f0d18a;
+  font-family: Georgia, serif;
+  letter-spacing: 2px;
+}
+
+#guardianPrologue .guardian-image {
+  width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+  border-radius: 14px;
+  border: 1px solid #b99b60;
+  margin: 15px auto;
+}
+
+#guardianPrologue .guardian-letter {
+  background: linear-gradient(135deg, #e8d5ad, #bfa477);
+  color: #39291b;
+  padding: 25px;
+  border-radius: 8px;
+  margin: 20px auto;
+  font-family: Georgia, serif;
+  line-height: 1.8;
+  box-shadow: 0 5px 25px #0006;
+}
+
+#guardianPrologue .guardian-letter h2 {
+  color: #594023;
+}
+
+#guardianPrologue .guardian-scene {
+  animation: guardianFade 1.5s ease;
+}
+
+#guardianPrologue button {
+  background: linear-gradient(135deg, #d8bc7b, #92713b);
+  color: #172019;
+  border: 1px solid #f0d18a;
+  border-radius: 10px;
+  padding: 13px 24px;
+  margin-top: 15px;
+  cursor: pointer;
+  font-family: Georgia, serif;
+  font-weight: bold;
+}
+
+@keyframes guardianFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #guardianPrologue .guardian-scene {
+    animation: none;
+  }
+}
 </style>
 </head>
 
@@ -307,7 +383,38 @@ main{max-width:1120px;padding:24px 16px 160px}
 <div class="hearts">
 ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡ ♡
 </div>
+<!-- PROLOGUE - THE GUARDIAN THROUGH TIME -->
 
+<section class="panel" id="guardianPrologue" style="display:none;">
+
+  <p class="subtitle">✦ THE LEGEND OF US ✦</p>
+
+  <div id="guardianScene" class="guardian-scene">
+
+    <h2>The Guardian Through Time</h2>
+
+    <p>
+      Hay historias que desafían al tiempo
+      y otras que sobreviven a la distancia.
+    </p>
+
+    <p>
+      Pero toda gran historia necesita un guardián.
+    </p>
+
+    <p>
+      <em>El tuyo lleva tiempo esperando tu regreso.</em>
+    </p>
+
+    <button type="button" id="guardianNextButton">
+      Touch the Stones ✦
+    </button>
+
+  </div>
+
+</section>
+
+<!-- END PROLOGUE -->
 <section class="panel" id="login">
 
  <div class="portal"></div>
@@ -2753,7 +2860,45 @@ await loadDiary();
 
     }
 
+    if (currentUser?.id !== user.id) return;
+
+hide("guardianPrologue");
+
+if (user.app_metadata?.adventure_role === "admin") {
+
+  show("welcome");
+
+} else {
+
+  const { data: guardianProgress, error: guardianError } =
+    await db
+      .from("adventure_guardian_progress")
+      .select("discovered_at")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+  if (currentUser?.id !== user.id) return;
+
+  if (guardianError) {
+
+    console.error(guardianError);
+    alert("No se pudo comprobar tu aventura. Intenta nuevamente.");
+    show("login");
+    return;
+
+  }
+
+  if (guardianProgress) {
+
     show("welcome");
+
+  } else {
+
+    startGuardianPrologue();
+
+  }
+
+}
 
   } catch (error) {
 
@@ -2813,7 +2958,12 @@ async function logout(){
  }
 
  currentUser=null;
- 
+ hide("guardianPrologue");
+
+guardianStep = 0;
+guardianReaction = "";
+
+document.getElementById("guardianScene").innerHTML = "";
 clearInterval(hintTimer);
 hintTimer = null;
 
@@ -3480,7 +3630,280 @@ for(let i=0;i<45;i++){
  document.body.appendChild(p);
 
 }
+// PROLOGUE - THE GUARDIAN THROUGH TIME
 
+let guardianStep = 0;
+let guardianReaction = "";
+
+const guardianClues = [
+  {
+    title: "The Protector",
+    image: "guardian-protector.jpg",
+    text: "Soy protector por naturaleza. No me gusta compartir a quienes amo y, cuando alguien se acerca demasiado a ti, no puedo evitar ponerme un poco celoso."
+  },
+  {
+    title: "The Rebel",
+    image: "guardian-rebel.jpg",
+    text: "Tengo un espíritu rebelde, un carácter difícil de domesticar y una curiosa habilidad para meterme en problemas. Las reglas nunca han sido lo mío."
+  },
+  {
+    title: "The Waiting Heart",
+    image: "guardian-waiting.jpg",
+    text: "Aunque hayas viajado lejos, sigo esperando tu regreso. Extraño tu compañía, tu voz y esos pequeños momentos en los que el mundo parece pertenecernos solamente a nosotros."
+  }
+];
+
+function startGuardianPrologue() {
+  guardianStep = 0;
+  guardianReaction = "";
+  hide("login");
+  hide("welcome");
+  hide("chapter");
+  hide("chapterTwo");
+  show("guardianPrologue");
+  renderGuardianScene();
+}
+
+function nextGuardianScene() {
+  guardianStep++;
+  renderGuardianScene();
+}
+
+function renderGuardianScene() {
+
+  const scene = document.getElementById("guardianScene");
+
+  if (guardianStep === 0) {
+
+    scene.innerHTML = `
+      <img class="guardian-image"
+           src="guardian-portal.jpg">
+
+      <h2>The Guardian Through Time</h2>
+
+      <p>Hay historias que desafían al tiempo
+      y otras que sobreviven a la distancia.</p>
+
+      <p>Pero toda gran historia necesita un guardián.</p>
+
+      <p><em>El tuyo lleva tiempo esperando tu regreso.</em></p>
+
+      <button onclick="nextGuardianScene()">
+        Touch the Stones ✦
+      </button>
+    `;
+
+  } else if (guardianStep >= 1 && guardianStep <= 3) {
+
+    const clue = guardianClues[guardianStep - 1];
+
+    scene.innerHTML = `
+      <img class="guardian-image" src="${clue.image}">
+
+      <div class="guardian-letter">
+
+        <small>PISTA ${guardianStep} / 3</small>
+
+        <h2>${clue.title}</h2>
+
+        <p><em>${clue.text}</em></p>
+
+      </div>
+
+      <button onclick="nextGuardianScene()">
+        ${guardianStep < 3
+          ? "Abrir siguiente carta"
+          : "Seguir al guardián"}
+      </button>
+    `;
+
+  } else if (guardianStep === 4) {
+
+    scene.innerHTML = `
+      <img class="guardian-image"
+           src="guardian-portal.jpg">
+
+      <p>Ni el tiempo ni la distancia
+      podrían hacerme olvidar quién eres.</p>
+
+      <h2>Ahora dime, Sassenach...</h2>
+
+      <p>¿Recuerdas mi nombre?</p>
+
+      <form onsubmit="answerGuardian(event)">
+
+        <input id="guardianAnswer"
+               placeholder="Escribe su nombre"
+               autocomplete="off"
+               required>
+
+        <button type="submit">
+          Reveal the Guardian ✦
+        </button>
+
+      </form>
+
+      <p id="guardianAnswerStatus"></p>
+    `;
+
+  } else if (guardianStep === 5) {
+
+    scene.innerHTML = `
+      <img class="guardian-image"
+           src="guardian-portal.jpg">
+
+      <h2>El guardián se acerca...</h2>
+
+      <p>La niebla comienza a desaparecer.</p>
+
+      <button onclick="nextGuardianScene()">
+        Acercarme
+      </button>
+    `;
+
+  } else if (guardianStep === 6) {
+
+    scene.innerHTML = `
+      <p>... Miaaau.</p>
+
+      <img class="guardian-image"
+           src="floki-fraser.png">
+
+      <h2>${guardianReaction}</h2>
+
+      <p>Señor de los premios.</p>
+
+      <p>Protector de las siestas.</p>
+
+      <p>Legítimo dueño de tu corazón.</p>
+
+      <button onclick="nextGuardianScene()">
+        Escuchar a Floki
+      </button>
+    `;
+
+  } else if (guardianStep === 7) {
+
+    scene.innerHTML = `
+      <img class="guardian-image"
+           src="floki-fraser.png">
+
+      <h2>Bueno, mamá...</h2>
+
+      <p>Mientras estabas lejos, papá y yo
+      estuvimos construyendo un pequeño mundo para ti.</p>
+
+      <p>Un lugar para guardar nuestros recuerdos
+      y vivir nuevas aventuras.</p>
+
+      <p>Él creará los capítulos y yo los protegeré...
+      aunque no prometo portarme bien.</p>
+
+      <button onclick="finishGuardianPrologue()">
+        Let's Begin Our Story ✦
+      </button>
+    `;
+
+  }
+
+  scene.classList.remove("guardian-scene");
+  void scene.offsetWidth;
+  scene.classList.add("guardian-scene");
+
+}
+
+function answerGuardian(event) {
+
+  event.preventDefault();
+
+  const answer = document
+    .getElementById("guardianAnswer")
+    .value.trim().toLowerCase();
+
+  if (!answer) return;
+
+  if (/floki|floky/.test(answer)) {
+
+    guardianReaction =
+      "¡¿Cómo lo supiste?! Papá y yo llevamos días preparando esta trampa.";
+
+  } else if (/jamie|jaime|james|fraser|frazer|heughan/.test(answer)) {
+
+    guardianReaction =
+      "¡¿JAMIE FRASER?! Mamá, tenemos que hablar seriamente de tus prioridades.";
+
+  } else if (/john|jairo/.test(answer)) {
+
+    guardianReaction =
+      "¿Papá? Por favor, mamá. Alguien mucho más guapo que él.";
+
+  } else {
+
+    document.getElementById("guardianAnswerStatus").textContent =
+      "Me conoces mejor de lo que imaginas. He conquistado tu corazón sin necesitar una sola palabra.";
+
+    return;
+
+  }
+
+  nextGuardianScene();
+
+}
+
+async function finishGuardianPrologue() {
+
+  if (!currentUser) {
+    hide("guardianPrologue");
+    show("login");
+    return;
+  }
+
+  const userId = currentUser.id;
+
+  const button = document.querySelector(
+    "#guardianScene button"
+  );
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Guardando tu descubrimiento...";
+  }
+
+  try {
+
+    const { error } = await db
+      .from("adventure_guardian_progress")
+      .upsert(
+        { user_id: userId },
+        {
+          onConflict: "user_id",
+          ignoreDuplicates: true
+        }
+      );
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    hide("guardianPrologue");
+    show("welcome");
+
+  } catch (error) {
+
+    console.error(error);
+
+    if (currentUser?.id !== userId) return;
+
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Intentar nuevamente";
+    }
+
+  }
+
+}
+
+// END PROLOGUE
 render();
 checkSession();
 
