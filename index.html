@@ -366,6 +366,16 @@ main{max-width:1120px;padding:24px 16px 160px}
     animation: none;
   }
 }
+ /* Ocultar personajes antes del descubrimiento */
+
+body:has(#login:not(.hidden)) .floki,
+body:has(#login:not(.hidden)) .bebe,
+body:has(#login:not(.hidden)) #companionsSignature,
+body:has(#guardianPrologue:not(.hidden)) .floki,
+body:has(#guardianPrologue:not(.hidden)) .bebe,
+body:has(#guardianPrologue:not(.hidden)) #companionsSignature {
+  display: none !important;
+}
 </style>
 </head>
 
@@ -390,20 +400,15 @@ main{max-width:1120px;padding:24px 16px 160px}
 
   <div id="guardianScene" class="guardian-scene">
 
-    <h2>The Guardian Through Time</h2>
+   <h2>Across Time</h2>
 
-    <p>
-      Hay historias que desafían al tiempo
-      y otras que sobreviven a la distancia.
-    </p>
+<p>Hay historias que desafían al tiempo
+y encuentros que desafían al destino.</p>
 
-    <p>
-      Pero toda gran historia necesita un guardián.
-    </p>
+<p>Entre antiguas piedras y tierras olvidadas,
+cuatro cartas han sobrevivido al paso de los siglos.</p>
 
-    <p>
-      <em>El tuyo lleva tiempo esperando tu regreso.</em>
-    </p>
+<p><em>Quizás recuerdes a quien las escribió...</em></p>
 
     <button type="button" id="guardianNextButton">
       Touch the Stones ✦
@@ -1064,7 +1069,7 @@ sube una fotografía de nuestro recuerdo.</p>
 
 </section>
 
-<p>✦ Floki &amp; La bebé ✦</p>
+<p id="companionsSignature">✦ Floki &amp; La bebé ✦</p>
 
 <button id="logoutButton" class="hidden"
  onclick="logout()">
@@ -3636,19 +3641,24 @@ let guardianReaction = "";
 
 const guardianClues = [
   {
-    title: "The Protector",
-    image: "guardian-protector.jpg",
-    text: "Soy protector por naturaleza. No me gusta compartir a quienes amo y, cuando alguien se acerca demasiado a ti, no puedo evitar ponerme un poco celoso."
+    title: "The Beginning",
+    image: "guardian-beginning.jpg",
+    text: "Mi historia comenzó en una tierra de antiguos clanes, donde el destino podía cambiar con una sola decisión."
   },
   {
-    title: "The Rebel",
-    image: "guardian-rebel.jpg",
-    text: "Tengo un espíritu rebelde, un carácter difícil de domesticar y una curiosa habilidad para meterme en problemas. Las reglas nunca han sido lo mío."
+    title: "The Oath",
+    image: "guardian-oath.jpg",
+    text: "La lealtad forma parte de mi naturaleza. No importa cuánto cambie el mundo, siempre protegeré aquello que amo."
   },
   {
-    title: "The Waiting Heart",
-    image: "guardian-waiting.jpg",
-    text: "Aunque hayas viajado lejos, sigo esperando tu regreso. Extraño tu compañía, tu voz y esos pequeños momentos en los que el mundo parece pertenecernos solamente a nosotros."
+    title: "Beyond Time",
+    image: "guardian-time.jpg",
+    text: "Hay encuentros que desafían toda explicación. Quizás nuestras historias estaban destinadas a cruzarse, incluso antes de conocernos."
+  },
+  {
+    title: "The Forgotten Letter",
+    image: "guardian-letter.jpg",
+    text: "Me has visto en diferentes momentos de mi vida. Conoces mis aventuras, mis defectos y mis locuras. Y, aun así, siempre terminas regresando a mí."
   }
 ];
 
@@ -3678,21 +3688,21 @@ function renderGuardianScene() {
       <img class="guardian-image"
            src="guardian-portal.jpg">
 
-      <h2>The Guardian Through Time</h2>
+     <h2>Across Time</h2>
 
-      <p>Hay historias que desafían al tiempo
-      y otras que sobreviven a la distancia.</p>
+<p>Hay historias que desafían al tiempo
+y encuentros que desafían al destino.</p>
 
-      <p>Pero toda gran historia necesita un guardián.</p>
+<p>Entre antiguas piedras y tierras olvidadas,
+cuatro cartas han sobrevivido al paso de los siglos.</p>
 
-      <p><em>El tuyo lleva tiempo esperando tu regreso.</em></p>
-
+<p><em>Quizás recuerdes a quien las escribió...</em></p>
       <button onclick="nextGuardianScene()">
         Touch the Stones ✦
       </button>
     `;
 
-  } else if (guardianStep >= 1 && guardianStep <= 3) {
+  } else if (guardianStep >= 1 && guardianStep <= guardianClues.length) {
 
     const clue = guardianClues[guardianStep - 1];
 
@@ -3701,34 +3711,29 @@ function renderGuardianScene() {
 
       <div class="guardian-letter">
 
-        <small>PISTA ${guardianStep} / 3</small>
-
+       <small>CARTA ${guardianStep} / ${guardianClues.length}</small>
         <h2>${clue.title}</h2>
 
         <p><em>${clue.text}</em></p>
 
       </div>
 
-      <button onclick="nextGuardianScene()">
-        ${guardianStep < 3
-          ? "Abrir siguiente carta"
-          : "Seguir al guardián"}
-      </button>
+    <button onclick="nextGuardianScene()">
+  ${guardianStep < guardianClues.length
+    ? "Abrir siguiente carta"
+    : "Descubrir la verdad"}
+</button>
     `;
 
-  } else if (guardianStep === 4) {
+  } else if (guardianStep === 5) {
 
     scene.innerHTML = `
-      <img class="guardian-image"
-           src="guardian-portal.jpg">
+     <p>Has recorrido mi historia una y otra vez.
+Conoces mis aventuras, mis promesas y mis secretos.</p>
 
-      <p>Ni el tiempo ni la distancia
-      podrían hacerme olvidar quién eres.</p>
+<h2>Ahora dime, Sassenach...</h2>
 
-      <h2>Ahora dime, Sassenach...</h2>
-
-      <p>¿Recuerdas mi nombre?</p>
-
+<p><em>¿Qué nombre ha venido a tu mente durante este viaje?</em></p>
       <form onsubmit="answerGuardian(event)">
 
         <input id="guardianAnswer"
@@ -3737,7 +3742,7 @@ function renderGuardianScene() {
                required>
 
         <button type="submit">
-          Reveal the Guardian ✦
+         Reveal my identity ✦
         </button>
 
       </form>
@@ -3745,43 +3750,61 @@ function renderGuardianScene() {
       <p id="guardianAnswerStatus"></p>
     `;
 
-  } else if (guardianStep === 5) {
+ } else if (guardianStep === 6) {
 
-    scene.innerHTML = `
-      <img class="guardian-image"
-           src="guardian-portal.jpg">
+ scene.innerHTML = `
+  <img class="guardian-image"
+       src="guardian-portal.jpg">
 
-      <h2>El guardián se acerca...</h2>
+  <h2>La niebla comienza a desaparecer...</h2>
 
-      <p>La niebla comienza a desaparecer.</p>
+  <p><em>Alguien ha escuchado tu llamado.</em></p>
 
-      <button onclick="nextGuardianScene()">
-        Acercarme
-      </button>
-    `;
+  <p>✦ ✦ ✦</p>
+`;
 
-  } else if (guardianStep === 6) {
+const guardianUserId = currentUser?.id;
 
-    scene.innerHTML = `
-      <p>... Miaaau.</p>
+setTimeout(() => {
+  if (
+    guardianStep === 6 &&
+    currentUser?.id === guardianUserId &&
+    currentUser &&
+    !document.getElementById("guardianPrologue")
+      .classList.contains("hidden")
+  ) {
+    nextGuardianScene();
+  }
+}, 3000);
+   
+ } else if (guardianStep === 7) {
 
-      <img class="guardian-image"
-           src="floki-fraser.png">
+scene.innerHTML = `
+  <p>... Miaaau.</p>
 
-      <h2>${guardianReaction}</h2>
+  <img class="guardian-image"
+       src="floki-fraser.png">
 
-      <p>Señor de los premios.</p>
+  <h2 style="font-size:36px;">
+    FLOKI FRASER
+  </h2>
 
-      <p>Protector de las siestas.</p>
+  <p><em>The Mischievous Guardian</em></p>
 
-      <p>Legítimo dueño de tu corazón.</p>
+  <h3>${guardianReaction}</h3>
 
-      <button onclick="nextGuardianScene()">
-        Escuchar a Floki
-      </button>
-    `;
+  <p>Señor de los premios.</p>
 
-  } else if (guardianStep === 7) {
+  <p>Protector de las siestas.</p>
+
+  <p>Legítimo dueño de tu corazón.</p>
+
+  <button onclick="nextGuardianScene()">
+    Escuchar a Floki
+  </button>
+`;
+
+  } else if (guardianStep === 8) {
 
     scene.innerHTML = `
       <img class="guardian-image"
