@@ -376,6 +376,109 @@ body:has(#guardianPrologue:not(.hidden)) .bebe,
 body:has(#guardianPrologue:not(.hidden)) #companionsSignature {
   display: none !important;
 }
+ 
+/* ===== CAPITULO III - SAVE QUEEN CUTIE ===== */
+
+#cutieCastle {
+  position: relative;
+  width: 100%;
+  min-height: 420px;
+  background: url("castillo-cutie.jpg") center/cover no-repeat;
+  border: 2px solid #d9b66f;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 30px #d68caa55;
+  margin: 25px auto;
+}
+
+#cutieAssembly {
+  position: relative;
+  width: 65%;
+  max-width: 380px;
+}
+
+#cutieBase {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 12px #0005);
+}
+
+.cutie-attached-piece {
+  position: absolute;
+  pointer-events: none;
+}
+
+#cutiePieces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.cutie-piece {
+  width: 110px;
+  min-height: 120px;
+  padding: 10px;
+  border: 1px solid #d9b66f;
+  border-radius: 15px;
+  background: #26182e;
+  color: #f5dfb5;
+  cursor: pointer;
+  transition: transform .3s, box-shadow .3s;
+}
+
+.cutie-piece:hover:not(:disabled) {
+  transform: translateY(-5px);
+  box-shadow: 0 0 20px #e9a8c8;
+}
+
+.cutie-piece img {
+  width: 100%;
+  height: 80px;
+  object-fit: contain;
+}
+
+.cutie-piece:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+#cutieProgress {
+  color: #f2d28b;
+  font-weight: bold;
+}
+
+#cutieChallenge,
+#cutieCelebration {
+  padding: 25px;
+  margin: 20px auto;
+  border: 1px solid #d9b66f;
+  border-radius: 15px;
+  background: #211526;
+}
+
+@media (max-width: 600px) {
+  #cutieCastle {
+    min-height: 300px;
+  }
+
+  #cutieAssembly {
+    width: 80%;
+  }
+
+  .cutie-piece {
+    width: 95px;
+  }
+}
+
+/* ===== FIN CAPITULO III ===== */
+
+
 </style>
 </head>
 
@@ -515,6 +618,38 @@ style="margin-top:30px;">
 
   <p>Desde aquí comienza la magia de nuestra historia.</p>
 
+<div style="margin:25px 0;padding:20px;border:1px solid #b99b54;border-radius:15px;background:#14271f;">
+
+  <h3>⚔️ Jefe final — Capítulo III</h3>
+
+  <p>John, guardián de la corona.</p>
+
+  <p>Configura el código que mamá recibirá después de derrotarte en el mundo real.</p>
+
+  <form onsubmit="saveAdminCutieBossCode(event)">
+
+    <input
+      type="password"
+      id="adminCutieBossCode"
+      placeholder="Código secreto de victoria"
+      minlength="4"
+      autocomplete="off"
+      required
+      style="width:100%;box-sizing:border-box;"
+    >
+
+    <button class="gold" type="submit">
+      Guardar código de victoria
+    </button>
+
+  </form>
+
+  <p id="adminCutieBossStatus"></p>
+
+</div>
+
+<hr style="border:1px solid #b99b54;opacity:0.4;">
+
   <h3>✦ Editor de aventuras ✦</h3>
 
 <p>Selecciona el capítulo que deseas preparar.</p>
@@ -599,6 +734,47 @@ style="width:100%;box-sizing:border-box;"></textarea>
 
 </section>
  
+<section class="panel hidden" id="chapterThree">
+
+  <button class="gold"
+    onclick="hide('chapterThree'); returnToAdventureMap();"
+    style="margin-bottom:25px;">
+    ← Volver a nuestra leyenda
+  </button>
+
+  <p class="subtitle">✦ CAPÍTULO III ✦</p>
+
+  <h2>Una aventura de dos</h2>
+
+  <p>20 de enero de 2027</p>
+
+  <h3>Save Queen Cutie</h3>
+
+  <p>
+    Toda aventura merece una segunda oportunidad...
+    incluso la de una pequeña reina.
+  </p>
+
+  <div id="cutieCastle">
+    <div id="cutieAssembly">
+      <img id="cutieBase" src="cutie-base.png"
+        alt="Reina Cutie">
+    </div>
+  </div>
+
+  <p id="cutieProgress">
+    0 de 4 piezas recuperadas
+  </p>
+
+  <div id="cutiePieces"></div>
+
+  <div id="cutieChallenge" class="hidden"></div>
+
+  <div id="cutieCelebration" class="hidden"></div>
+
+</section>
+
+
 <section class="panel hidden" id="chapterTwo">
 
   <button class="gold"
@@ -2789,6 +2965,30 @@ async function enter(user) {
   currentUser = user;
   resetChapter();
 
+hide("chapterTwo");
+hide("chapterThree");
+hide("cutieChallenge");
+hide("cutieCelebration");
+
+cutieMemoryRound++;
+
+recoveredCutieParts = [];
+attachedCutieParts = [];
+activeCutiePart = null;
+
+chapterThreeChosen = 0;
+chapterThreeUnlocked = false;
+cutieSecretAttempts = 0;
+
+document.getElementById("cutieChallenge").replaceChildren();
+document.getElementById("cutieCelebration").replaceChildren();
+document.getElementById("cutiePieces").replaceChildren();
+
+document.getElementById("adminCutieBossCode").value = "";
+document.getElementById("adminCutieBossStatus").textContent = "";
+
+renderCutieAssembly();
+
   hide("login");
   hide("chapter");
   hide("welcome");
@@ -2976,6 +3176,29 @@ flokiTypingTimer = null;
 
 hide("flokiDialogue");
 hide("chapterTwo");
+
+hide("chapterThree");
+hide("cutieChallenge");
+hide("cutieCelebration");
+
+cutieMemoryRound++;
+
+recoveredCutieParts = [];
+attachedCutieParts = [];
+activeCutiePart = null;
+
+chapterThreeChosen = 0;
+chapterThreeUnlocked = false;
+cutieSecretAttempts = 0;
+
+document.getElementById("cutieChallenge").replaceChildren();
+document.getElementById("cutieCelebration").replaceChildren();
+document.getElementById("cutiePieces").replaceChildren();
+
+document.getElementById("adminCutieBossCode").value = "";
+document.getElementById("adminCutieBossStatus").textContent = "";
+
+renderCutieAssembly();
 
 document.getElementById("flokiDialogueText").textContent = "";
 
@@ -3180,25 +3403,38 @@ async function start() {
           ? "✦ Comenzar capítulo"
           : "🔒 Capítulo bloqueado";
 
-      button.disabled =
-  !c.available || ![1, 2].includes(c.chapter);
+  
+button.disabled =
+  !c.available || ![1, 2, 3].includes(c.chapter);
 
 if (c.available) {
 
   button.onclick = async () => {
 
     if (c.chapter === 1) {
+      hide("chapterThree");
       hide("chapterTwo");
       hide("welcome");
       show("chapter");
     }
 
-   if (c.chapter === 2) {
+    if (c.chapter === 2) {
+      hide("chapterThree");
+      hide("chapter");
+      hide("welcome");
+      show("chapterTwo");
+      await loadStoneProgress();
+    }
+
+    
+if (c.chapter === 3) {
   hide("chapter");
+  hide("chapterTwo");
   hide("welcome");
-  show("chapterTwo");
-  await loadStoneProgress();
+  show("chapterThree");
+  await loadCutieProgress();
 }
+
 
   };
 
@@ -3926,6 +4162,2180 @@ async function finishGuardianPrologue() {
 }
 
 // END PROLOGUE
+ 
+// ===== CAPITULO III - SAVE QUEEN CUTIE =====
+
+const cutieParts = [
+  {
+    id: "oreja-izquierda",
+    name: "Oreja izquierda",
+    image: "cutie-oreja-izquierda.png",
+    challenge: "El juego de los recuerdos"
+  },
+  {
+    id: "oreja-derecha",
+    name: "Oreja derecha",
+    image: "cutie-oreja-derecha.png",
+    challenge: "El rompecabezas perdido"
+  },
+  {
+    id: "trompa",
+    name: "Trompa",
+    image: "cutie-trompa.png",
+    challenge: "El laberinto del castillo"
+  },
+  {
+    id: "corona",
+    name: "Corona real",
+    image: "cutie-corona.png",
+    challenge: "El mensaje secreto"
+  }
+];
+
+let recoveredCutieParts = [];
+let attachedCutieParts = [];
+let activeCutiePart = null;
+
+// ===== FIN CONFIGURACION CUTIE =====
+
+
+function renderCutieParts() {
+
+  const container = document.getElementById("cutiePieces");
+
+  container.innerHTML = "";
+
+  cutieParts.forEach((part) => {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "cutie-piece";
+
+    const recovered = recoveredCutieParts.includes(part.id);
+    const attached = attachedCutieParts.includes(part.id);
+
+    button.innerHTML = `
+      <img src="${part.image}" alt="${part.name}">
+      <strong>${part.name}</strong>
+      <p>${attached ? "✨ Restaurada" :
+        recovered ? "🧩 Recuperada" : "🔒 Desafío pendiente"}</p>
+    `;
+
+    button.disabled = attached;
+
+button.draggable = recovered && !attached;
+
+button.ondragstart = (event) => {
+
+  if (!recovered || attached) {
+    event.preventDefault();
+    return;
+  }
+
+  activeCutiePart = part.id;
+
+  event.dataTransfer.setData("text/plain", part.id);
+
+  event.dataTransfer.effectAllowed = "move";
+
+};
+
+button.onclick = () => {
+  if (attached) return;
+
+  if (recovered) {
+    selectCutiePiece(part.id);
+  } else {
+    openCutieChallenge(part.id);
+  }
+};
+
+    container.appendChild(button);
+
+  });
+
+  document.getElementById("cutieProgress").textContent =
+    attachedCutieParts.length + " de 4 piezas restauradas";
+
+}
+
+function renderCutieAssembly() {
+
+  const assembly = document.getElementById("cutieAssembly");
+  const base = document.getElementById("cutieBase");
+
+  assembly.querySelectorAll(".cutie-attached-piece")
+    .forEach(img => img.remove());
+
+  const completed = attachedCutieParts.length === 4;
+
+  base.src = completed
+    ? "cutie-completa.png"
+    : "cutie-base.png";
+
+  if (!completed) {
+
+    cutieParts.forEach(part => {
+
+      if (!attachedCutieParts.includes(part.id)) return;
+
+      const image = document.createElement("img");
+
+      image.src = part.image;
+      image.alt = part.name;
+      image.className = "cutie-attached-piece";
+
+      image.style.top = "0";
+      image.style.left = "0";
+      image.style.width = "100%";
+      image.style.height = "100%";
+
+      assembly.appendChild(image);
+
+    });
+
+  }
+
+  renderCutieParts();
+
+}
+
+function selectCutiePiece(partId) {
+
+  if (!recoveredCutieParts.includes(partId)) return;
+
+  if (attachedCutieParts.includes(partId)) return;
+
+  const part = cutieParts.find(p => p.id === partId);
+
+  if (!part) return;
+
+  activeCutiePart = partId;
+
+  const challenge = document.getElementById("cutieChallenge");
+
+  challenge.innerHTML = `
+    <h3>✨ ${part.name} recuperada</h3>
+
+    <p>
+      ¡Muy bien, mamá!
+      Estamos un paso más cerca de salvar a Cutie.
+    </p>
+
+    <p>
+      Coloca la pieza en su lugar para continuar.
+    </p>
+  `;
+
+  show("cutieChallenge");
+
+}
+
+
+async function attachCutiePiece(partId) {
+
+  if (!currentUser) return;
+
+  if (!recoveredCutieParts.includes(partId)) return;
+
+  if (attachedCutieParts.includes(partId)) return;
+
+  const userId = currentUser.id;
+
+  const { data, error } = await db.rpc(
+    "attach_cutie_part",
+    { p_part_id: partId }
+  );
+
+  if (currentUser?.id !== userId) return;
+
+  if (error || data !== true) {
+    alert("No pudimos guardar la pieza. Intenta nuevamente.");
+    return;
+  }
+
+  if (attachedCutieParts.includes(partId)) return;
+
+  attachedCutieParts.push(partId);
+
+
+  activeCutiePart = null;
+
+  hide("cutieChallenge");
+
+  renderCutieAssembly();
+
+ 
+if (attachedCutieParts.length === 4) {
+  showCutieCelebration();
+}
+
+
+    show("cutieCelebration");
+
+    document.getElementById("cutieCelebration").innerHTML = `
+     
+<h2>✨ ¡La reina ha regresado! ✨</h2>
+
+<img src="floki-feliz.png" style="width:120px;">
+
+<p>
+  Misión cumplida. Cutie recuperó su corona,
+  mamá consiguió su victoria y papá perdió
+  un poquito de dignidad. Todos ganamos.
+</p>
+
+<img src="bebe-azul.png" style="width:100px;">
+
+<p>
+  ¡Lo conseguimos, mamá!
+  Nuestra pequeña reina vuelve a estar completa.
+</p>
+
+<hr style="border:1px solid #d9b66f;opacity:0.4;">
+
+<p>
+  No siempre podremos evitar romper algo en el camino.
+  Pero quiero que aprendamos a reconstruir juntos,
+  a tener paciencia y a recordar que estamos
+  del mismo lado.
+</p>
+
+<h3>Porque las mejores aventuras necesitan dos jugadores.</h3>
+
+<p style="color:#d9b66f;">
+  ✦ The Legend of Us ✦
+</p>
+    `;
+
+  }
+
+}
+
+function enableCutiePlacement() {
+
+  const assembly = document.getElementById("cutieAssembly");
+
+  assembly.style.cursor = "pointer";
+
+  assembly.onclick = () => {
+
+    if (!activeCutiePart) return;
+
+    attachCutiePiece(activeCutiePart);
+
+  };
+
+  assembly.ondragover = (event) => {
+
+    event.preventDefault();
+
+  };
+
+  assembly.ondrop = (event) => {
+
+    event.preventDefault();
+
+    const partId = event.dataTransfer.getData("text/plain");
+
+    if (!cutieParts.some(p => p.id === partId)) return;
+
+    attachCutiePiece(partId);
+
+  };
+
+}
+
+enableCutiePlacement();
+
+let cutieMemoryCards = [];
+let cutieMemorySelected = [];
+let cutieMemoryMatched = [];
+let cutieMemoryBusy = false;
+let cutieMemoryRound = 0;
+
+function startCutieMemory() {
+
+  cutieMemoryRound++;
+
+  const symbols = ["🐱", "👶", "🎮", "🦭", "🌙", "⚔️"];
+
+  cutieMemoryCards = [...symbols, ...symbols];
+
+  for (let i = cutieMemoryCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [cutieMemoryCards[i], cutieMemoryCards[j]] =
+      [cutieMemoryCards[j], cutieMemoryCards[i]];
+  }
+
+  cutieMemorySelected = [];
+  cutieMemoryMatched = [];
+  cutieMemoryBusy = false;
+
+  document.getElementById("cutieChallenge").innerHTML = `
+    <img src="bebe-azul.png"
+      style="width:90px;">
+
+    <h3>El juego de los recuerdos</h3>
+
+    <p>
+      Mamá, los recuerdos tienen un poder especial.
+      Encuentra las seis parejas para recuperar
+      la primera orejita de nuestra reina.
+    </p>
+
+    <p id="cutieMemoryScore">0 de 6 parejas</p>
+
+    <div id="cutieMemoryBoard"
+      style="display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+      max-width:420px;
+      margin:20px auto;">
+    </div>
+  `;
+
+  show("cutieChallenge");
+
+  renderCutieMemory();
+
+}
+
+function renderCutieMemory() {
+
+  const board = document.getElementById("cutieMemoryBoard");
+
+  if (!board) return;
+
+  board.innerHTML = "";
+
+  cutieMemoryCards.forEach((symbol, index) => {
+
+    const card = document.createElement("button");
+
+    const matched = cutieMemoryMatched.includes(index);
+    const selected = cutieMemorySelected.includes(index);
+
+    card.textContent = matched || selected ? symbol : "✦";
+
+    card.style.cssText = `
+      aspect-ratio:1;
+      font-size:28px;
+      border:1px solid #d9b66f;
+      border-radius:12px;
+      background:${matched ? "#315b46" : "#503052"};
+      color:#f5dfb5;
+      cursor:pointer;
+    `;
+
+    card.disabled = matched || selected || cutieMemoryBusy;
+
+    card.onclick = () => flipCutieMemoryCard(index);
+
+    board.appendChild(card);
+
+  });
+
+  document.getElementById("cutieMemoryScore").textContent =
+    cutieMemoryMatched.length / 2 + " de 6 parejas";
+
+}
+
+function flipCutieMemoryCard(index) {
+
+  if (cutieMemoryBusy) return;
+
+  if (cutieMemoryMatched.includes(index)) return;
+
+  if (cutieMemorySelected.includes(index)) return;
+
+  cutieMemorySelected.push(index);
+
+  if (cutieMemorySelected.length === 2) {
+
+    cutieMemoryBusy = true;
+
+    const [first, second] = cutieMemorySelected;
+
+    const round = cutieMemoryRound;
+
+    const userId = currentUser?.id;
+
+    renderCutieMemory();
+
+    setTimeout(() => {
+
+      if (round !== cutieMemoryRound) return;
+
+      if (!userId || currentUser?.id !== userId) return;
+
+      if (!document.getElementById("cutieMemoryBoard")) return;
+
+      if (document.getElementById("chapterThree")
+        .classList.contains("hidden")) return;
+
+      if (cutieMemoryCards[first] === cutieMemoryCards[second]) {
+
+        cutieMemoryMatched.push(first, second);
+
+      }
+
+      cutieMemorySelected = [];
+
+      cutieMemoryBusy = false;
+
+      renderCutieMemory();
+
+     
+if (cutieMemoryMatched.length === 12) {
+
+  saveRecoveredCutiePart("oreja-izquierda");
+
+}
+
+    }, 800);
+
+  } else {
+
+    renderCutieMemory();
+
+  }
+
+}
+
+function openCutieChallenge(partId) {
+
+  const part = cutieParts.find(p => p.id === partId);
+
+  if (!part) return;
+
+  if (attachedCutieParts.includes(partId)) return;
+
+  if (recoveredCutieParts.includes(partId)) {
+    selectCutiePiece(partId);
+    return;
+  }
+
+  activeCutiePart = null;
+
+  cutieMemoryRound++;
+
+  if (partId === "oreja-izquierda") {
+
+    startCutieMemory();
+
+    return;
+
+  }
+
+if (partId === "oreja-derecha") {
+  startCutiePuzzle();
+  return;
+}
+
+if (partId === "trompa") {
+  startCutieMaze();
+  return;
+}
+
+if (partId === "corona") {
+  startCutieBoss();
+  return;
+}
+
+  document.getElementById("cutieChallenge").innerHTML = `
+    <h3>${part.challenge}</h3>
+    <p>Esta aventura todavía está en preparación.</p>
+  `;
+
+  show("cutieChallenge");
+
+}
+
+let cutiePuzzleTiles = [];
+
+function startCutiePuzzle() {
+
+  cutiePuzzleTiles = [1,2,3,4,5,6,7,8,0];
+
+  for (let i = 0; i < 80; i++) {
+
+    const empty = cutiePuzzleTiles.indexOf(0);
+
+    const neighbors = cutiePuzzleTiles
+      .map((_, index) => index)
+      .filter(index =>
+        Math.abs(Math.floor(index / 3) -
+          Math.floor(empty / 3)) +
+        Math.abs(index % 3 - empty % 3) === 1
+      );
+
+    const next = neighbors[
+      Math.floor(Math.random() * neighbors.length)
+    ];
+
+    [cutiePuzzleTiles[empty], cutiePuzzleTiles[next]] =
+      [cutiePuzzleTiles[next], cutiePuzzleTiles[empty]];
+
+  }
+
+  if (cutiePuzzleTiles.every((v,i) => v === (i+1)%9)) {
+    [cutiePuzzleTiles[7], cutiePuzzleTiles[8]] =
+      [cutiePuzzleTiles[8], cutiePuzzleTiles[7]];
+  }
+
+  document.getElementById("cutieChallenge").innerHTML = `
+    <img src="bebe-azul.png" style="width:90px;">
+
+    <h3>El rompecabezas perdido</h3>
+
+    <p>
+      Mamá, alguien desordenó los recuerdos
+      de nuestra pequeña reina.
+      ¿Puedes reconstruir su imagen?
+    </p>
+
+    <div id="cutiePuzzleBoard"
+      style="display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:3px;
+      max-width:330px;
+      margin:20px auto;">
+    </div>
+
+    <button type="button"
+      onclick="startCutiePuzzle()">
+      Mezclar nuevamente
+    </button>
+  `;
+
+  show("cutieChallenge");
+
+  renderCutiePuzzle();
+
+}
+
+function renderCutiePuzzle() {
+
+  const board = document.getElementById("cutiePuzzleBoard");
+
+  if (!board) return;
+
+  board.innerHTML = "";
+
+  cutiePuzzleTiles.forEach((tile, index) => {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+
+    button.style.cssText = `
+      aspect-ratio:1;
+      border:1px solid #d9b66f;
+      border-radius:5px;
+      padding:0;
+      cursor:pointer;
+      background-color:#160f20;
+    `;
+
+    if (tile !== 0) {
+
+      const row = Math.floor((tile - 1) / 3);
+      const col = (tile - 1) % 3;
+
+      button.style.backgroundImage =
+        'url("cutie-completa.png")';
+
+      button.style.backgroundSize = "300% 300%";
+
+      button.style.backgroundPosition =
+        `${col * 50}% ${row * 50}%`;
+
+      button.onclick = () => moveCutiePuzzleTile(index);
+
+    } else {
+
+      button.disabled = true;
+
+    }
+
+    board.appendChild(button);
+
+  });
+
+}
+
+function moveCutiePuzzleTile(index) {
+
+  const empty = cutiePuzzleTiles.indexOf(0);
+
+  const distance =
+    Math.abs(Math.floor(index / 3) -
+      Math.floor(empty / 3)) +
+    Math.abs(index % 3 - empty % 3);
+
+  if (distance !== 1) return;
+
+  [cutiePuzzleTiles[index], cutiePuzzleTiles[empty]] =
+    [cutiePuzzleTiles[empty], cutiePuzzleTiles[index]];
+
+  renderCutiePuzzle();
+
+  const completed = cutiePuzzleTiles.every(
+    (value, i) => value === (i + 1) % 9
+  );
+
+ 
+if (completed) {
+
+  saveRecoveredCutiePart("oreja-derecha");
+
+}
+
+
+}
+
+const cutieMaze = [
+  [0,1,0,0,0,0,0],
+  [0,1,0,1,1,1,0],
+  [0,0,0,0,0,1,0],
+  [1,1,1,1,0,1,0],
+  [0,0,0,1,0,0,0],
+  [0,1,0,1,1,1,0],
+  [0,1,0,0,0,0,0]
+];
+
+let cutieMazePlayer = {row:0, col:0};
+
+function startCutieMaze() {
+
+  cutieMazePlayer = {row:0, col:0};
+
+  document.getElementById("cutieChallenge").innerHTML = `
+    <img src="bebe-azul.png" style="width:90px;">
+
+    <h3>El laberinto del castillo</h3>
+
+    <p>
+      ¡Mamá, me he perdido!
+      Ayúdame a encontrar la trompa de Cutie.
+      Prometo no volver a explorar sola.
+    </p>
+
+    <div id="cutieMazeBoard"
+      style="display:grid;
+      grid-template-columns:repeat(7,1fr);
+      gap:3px;
+      max-width:350px;
+      margin:20px auto;">
+    </div>
+
+    <div style="text-align:center;">
+      <button type="button"
+        onclick="moveCutieMaze(-1,0)">⬆️</button>
+      <br>
+      <button type="button"
+        onclick="moveCutieMaze(0,-1)">⬅️</button>
+      <button type="button"
+        onclick="moveCutieMaze(1,0)">⬇️</button>
+      <button type="button"
+        onclick="moveCutieMaze(0,1)">➡️</button>
+    </div>
+  `;
+
+  show("cutieChallenge");
+
+  renderCutieMaze();
+
+}
+
+function renderCutieMaze() {
+
+  const board = document.getElementById("cutieMazeBoard");
+
+  if (!board) return;
+
+  board.innerHTML = "";
+
+  cutieMaze.forEach((row, r) => {
+
+    row.forEach((cell, c) => {
+
+      const tile = document.createElement("div");
+
+      tile.style.cssText = `
+        aspect-ratio:1;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        border-radius:5px;
+        background:${cell === 1 ? "#71516c" : "#34223c"};
+        font-size:22px;
+      `;
+
+      if (r === cutieMazePlayer.row &&
+          c === cutieMazePlayer.col) {
+
+        tile.innerHTML = `
+          <img src="bebe-azul.png"
+            style="width:90%;height:90%;object-fit:contain;">
+        `;
+
+      } else if (r === 6 && c === 0) {
+
+        tile.innerHTML = `
+          <img src="cutie-trompa.png"
+            style="width:90%;height:90%;object-fit:contain;">
+        `;
+
+      } else if (cell === 1) {
+
+        tile.textContent = "🧱";
+
+      }
+
+      board.appendChild(tile);
+
+    });
+
+  });
+
+}
+
+function moveCutieMaze(dr, dc) {
+
+  if (!document.getElementById("cutieMazeBoard")) return;
+
+  const row = cutieMazePlayer.row + dr;
+  const col = cutieMazePlayer.col + dc;
+
+  if (row < 0 || row >= 7 ||
+      col < 0 || col >= 7) return;
+
+  if (cutieMaze[row][col] === 1) return;
+
+  cutieMazePlayer = {row, col};
+
+  renderCutieMaze();
+
+  
+if (row === 6 && col === 0) {
+
+  saveRecoveredCutiePart("trompa");
+
+}
+
+
+}
+
+function startCutieBoss() {
+
+  const requiredParts = [
+    "oreja-izquierda",
+    "oreja-derecha",
+    "trompa"
+  ];
+
+  const ready = requiredParts.every(
+    part => attachedCutieParts.includes(part)
+  );
+
+  const challenge = document.getElementById("cutieChallenge");
+
+  if (!ready) {
+
+    challenge.innerHTML = `
+      <img src="floki-misterioso.png" style="width:110px;">
+      <h3>🔒 La corona está protegida</h3>
+      <p>Mamá, primero debemos restaurar las otras tres piezas antes de enfrentarnos a papá.</p>
+    `;
+
+    show("cutieChallenge");
+    return;
+  }
+
+  challenge.innerHTML = `
+    <p style="color:#e5bc70;">⚔️ FINAL BOSS ⚔️</p>
+
+    <h2>John, el guardián de la corona</h2>
+
+    <p>Nivel 60 · Pícaro no muerto · Élite</p>
+
+    <img src="john-guardian.png"
+      style="width:100%;border-radius:15px;border:2px solid #d9b66f;">
+
+    <p id="cutieBossHealthText">100 / 100 HP</p>
+
+    <div style="background:#35191c;border:2px solid #d9b66f;border-radius:10px;overflow:hidden;height:22px;">
+
+      <div id="cutieBossHealth"
+        style="width:100%;height:100%;background:linear-gradient(90deg,#800000,#ef4444);transition:width 2.5s ease;">
+      </div>
+
+    </div>
+
+    <div style="margin-top:25px;">
+
+      <img src="bebe-azul.png" style="width:90px;">
+
+      <p>¡Mamá, tenemos un problema! Papá tiene la última pieza y se niega a entregármela. Tendrás que enfrentarte a él en el mundo real. ¡Confío en ti!</p>
+
+      <img src="floki-travieso.png" style="width:110px;">
+
+      <p id="cutieBossDialogue">Conozco a ese jefe. Lleva más de diez años jugando Warcraft, pero tiene sus debilidades. Buena suerte, mamá.</p>
+
+    </div>
+
+    <h3>El código de la victoria</h3>
+
+    <input id="cutieBossCode"
+      type="text"
+      autocomplete="off"
+      placeholder="Introduce el código secreto">
+
+    <button class="gold" onclick="submitCutieBossCode()">
+      ⚔️ Reclamar la victoria
+    </button>
+
+    <button type="button" onclick="cutieBossHint()">
+      🐾 Pedir ayuda a Floki
+    </button>
+  `;
+
+  show("cutieChallenge");
+
+}
+
+function cutieBossHint() {
+
+  const dialogue = document.getElementById("cutieBossDialogue");
+
+  if (!dialogue) return;
+
+  dialogue.textContent = "Entre tú y yo, mamá… papá tiene mucha experiencia en videojuegos, pero contra ti tiene una debilidad que ningún equipo legendario puede solucionar.";
+
+}
+
+async function submitCutieBossCode() {
+
+  const input = document.getElementById("cutieBossCode");
+  const dialogue = document.getElementById("cutieBossDialogue");
+
+  if (!input || !dialogue || !currentUser) return;
+
+  const code = input.value.trim();
+
+  if (!code || input.disabled) return;
+
+  const userId = currentUser.id;
+
+  input.disabled = true;
+
+  const { data, error } = await db.rpc(
+    "verify_cutie_boss_code",
+    { p_code: code }
+  );
+
+  if (currentUser?.id !== userId ||
+      document.getElementById("cutieBossCode") !== input) return;
+
+  if (error) {
+
+    dialogue.textContent = "Mamá, parece que la magia está fallando. Inténtalo nuevamente.";
+
+    input.disabled = false;
+    return;
+
+  }
+
+  if (data !== true) {
+
+    dialogue.textContent = "¿Todavía no lo has derrotado? Prueba a distraerlo con un besito. Su defensa baja considerablemente.";
+
+    input.disabled = false;
+    input.value = "";
+    return;
+
+  }
+
+  document.getElementById("cutieBossHealth").style.width = "0%";
+
+  document.getElementById("cutieBossHealthText").textContent = "0 / 100 HP";
+
+  dialogue.textContent = "¡JAJAJA! ¡Diez años jugando Warcraft para terminar derrotado por mamá! Esto merece quedar registrado en nuestra leyenda.";
+
+  setTimeout(() => {
+
+    if (currentUser?.id !== userId) return;
+
+    if (document.getElementById("cutieBossCode") !== input) return;
+
+    if (document.getElementById("chapterThree").classList.contains("hidden")) return;
+
+    if (!recoveredCutieParts.includes("corona")) {
+
+      recoveredCutieParts.push("corona");
+
+    }
+
+    renderCutieParts();
+    selectCutiePiece("corona");
+
+  }, 4500);
+
+}
+
+async function loadCutieProgress() {
+
+  if (!currentUser) return;
+
+  const userId = currentUser.id;
+
+  cutieMemoryRound++;
+
+  recoveredCutieParts = [];
+  attachedCutieParts = [];
+  activeCutiePart = null;
+
+  hide("cutieChallenge");
+  hide("cutieCelebration");
+
+  document.getElementById("cutiePieces").innerHTML = "";
+
+  document.getElementById("cutieProgress").textContent =
+    "Recuperando nuestra aventura...";
+
+  const { data, error } = await db.rpc(
+    "get_cutie_progress"
+  );
+
+  if (currentUser?.id !== userId) return;
+
+  if (error) {
+
+    document.getElementById("cutieProgress").textContent =
+      "No pudimos recuperar tu aventura. Intenta entrar nuevamente.";
+
+    return;
+
+  }
+
+  recoveredCutieParts = (data || [])
+    .filter(part => part.recovered)
+    .map(part => part.part_id);
+
+  attachedCutieParts = (data || [])
+    .filter(part => part.attached)
+    .map(part => part.part_id);
+
+  renderCutieAssembly();
+
+if (attachedCutieParts.length === 4) {
+  showCutieCelebration();
+}
+
+}
+
+async function saveRecoveredCutiePart(partId) {
+
+  if (!currentUser) return false;
+
+  const userId = currentUser.id;
+
+  const { data, error } = await db.rpc(
+    "recover_cutie_part",
+    { p_part_id: partId }
+  );
+
+  if (currentUser?.id !== userId) return false;
+
+  if (error || data !== true) {
+
+    alert("No pudimos guardar la pieza. Intenta nuevamente.");
+
+    return false;
+
+  }
+
+  if (!recoveredCutieParts.includes(partId)) {
+
+    recoveredCutieParts.push(partId);
+
+  }
+
+  if (!document.getElementById("chapterThree")
+      .classList.contains("hidden")) {
+
+    renderCutieParts();
+    selectCutiePiece(partId);
+
+  }
+
+  return true;
+
+}
+
+function showCutieCelebration() {
+
+  if (attachedCutieParts.length !== 4) return;
+
+  document.getElementById("cutieCelebration").innerHTML = `
+
+    <h2>✨ ¡La reina ha regresado! ✨</h2>
+
+    <img src="floki-feliz.png" style="width:120px;">
+
+    <p>
+      Misión cumplida. Cutie recuperó su corona,
+      mamá consiguió su victoria y papá perdió
+      un poquito de dignidad. Todos ganamos.
+    </p>
+
+    <img src="bebe-azul.png" style="width:100px;">
+
+    <p>
+      ¡Lo conseguimos, mamá!
+      Nuestra pequeña reina vuelve a estar completa.
+    </p>
+
+    <hr style="border:1px solid #d9b66f;opacity:0.4;">
+
+    <p>
+      No siempre podremos evitar romper algo en el camino.
+      Pero quiero que aprendamos a reconstruir juntos,
+      a tener paciencia y a recordar que estamos
+      del mismo lado.
+    </p>
+
+    <h3>
+      Porque las mejores aventuras necesitan dos jugadores.
+    </h3>
+
+    <p style="color:#d9b66f;">
+      ✦ The Legend of Us ✦
+    </p>
+
+    <div id="cutieRewards"></div>
+
+  `;
+
+
+show("cutieCelebration");
+
+loadChapterThreeChestProgress();
+
+}
+
+
+let chapterThreeChosen = 0;
+let chapterThreeUnlocked = false;
+
+function renderChapterThreeChests() {
+
+  const container = document.getElementById("cutieRewards");
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  if (attachedCutieParts.length !== 4) return;
+
+  const title = document.createElement("h2");
+  title.textContent = "✦ Los tesoros de la reina ✦";
+
+  const description = document.createElement("p");
+  description.textContent =
+    "Tres tesoros, una elección. El destino está en tus manos.";
+
+  container.append(title, description);
+
+  const chests = document.createElement("div");
+
+  chests.style.cssText = `
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+    margin:25px auto;
+  `;
+
+  for (let i = 1; i <= 3; i++) {
+
+    const button = document.createElement("button");
+
+    const selected = chapterThreeChosen === i;
+
+    const locked =
+      chapterThreeChosen !== 0 && !selected;
+
+    button.type = "button";
+    button.className = "chest";
+
+    button.style.minHeight = "140px";
+    button.style.borderColor = colors[i - 1];
+    button.style.opacity = locked ? "0.35" : "1";
+
+    button.disabled = chapterThreeChosen !== 0;
+
+    const symbol = document.createElement("div");
+
+    symbol.innerHTML = chestArt(colors[i - 1]);
+
+    if (selected) {
+      button.classList.add("selected");
+    }
+
+    if (locked) {
+      button.classList.add("sealed");
+    }
+
+    if (selected && chapterThreeUnlocked) {
+      symbol.style.filter =
+        "drop-shadow(0 0 15px #e7c87c)";
+    }
+
+    const label = document.createElement("span");
+
+    label.style.display = "block";
+
+    label.textContent = locked
+      ? "Tesoro bloqueado"
+      : selected
+        ? "Tu tesoro elegido"
+        : "Cofre " + i;
+
+    button.append(symbol, label);
+
+    button.onclick = () => chooseChapterThreeChest(i);
+
+    chests.appendChild(button);
+
+  }
+
+ 
+container.appendChild(chests);
+
+if (chapterThreeChosen !== 0) {
+
+  if (chapterThreeUnlocked) {
+
+    loadChapterThreeReward();
+
+  } else {
+
+    showChapterThreeRiddle();
+
+  }
+
+}
+
+}
+
+async function loadChapterThreeChestProgress() {
+
+  if (!currentUser || attachedCutieParts.length !== 4) {
+    return false;
+  }
+
+  const userId = currentUser.id;
+  const container = document.getElementById("cutieRewards");
+
+  if (!container) return false;
+
+  chapterThreeChosen = 0;
+  chapterThreeUnlocked = false;
+
+  container.textContent = "Recuperando tus tesoros...";
+
+  try {
+
+    const { data, error } = await db
+      .from("adventure_progress")
+      .select("chosen_chest, unlocked, completed")
+      .eq("user_id", userId)
+      .eq("chapter", 3)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return false;
+
+    if (document.getElementById("cutieRewards") !== container) {
+      return false;
+    }
+
+    chapterThreeChosen = data?.chosen_chest || 0;
+    chapterThreeUnlocked = data?.unlocked === true;
+
+    renderChapterThreeChests();
+
+    return true;
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return false;
+
+    container.textContent =
+      "No pudimos recuperar tus tesoros. Inténtalo nuevamente.";
+
+    console.error(error);
+
+    return false;
+
+  }
+
+}
+
+let choosingChapterThree = false;
+
+async function chooseChapterThreeChest(chest) {
+
+  if (!currentUser) return;
+
+  if (attachedCutieParts.length !== 4) return;
+
+  if (chapterThreeChosen !== 0) return;
+
+  if (choosingChapterThree) return;
+
+  if (![1, 2, 3].includes(chest)) return;
+
+  const confirmed = confirm(
+    "¿Estás segura de elegir este cofre? " +
+    "Los otros dos quedarán bloqueados."
+  );
+
+  if (!confirmed) return;
+
+  const userId = currentUser.id;
+  const container = document.getElementById("cutieRewards");
+
+  choosingChapterThree = true;
+
+  try {
+
+    const { data, error } = await db.rpc(
+      "choose_chest",
+      {
+        p_chapter: 3,
+        p_chest: chest
+      }
+    );
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    if (document.getElementById("cutieRewards") !== container) return;
+
+    chapterThreeChosen = Number(data);
+
+    renderChapterThreeChests();
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return;
+
+    alert("No pudimos guardar tu elección. Intenta nuevamente.");
+
+    console.error(error);
+
+  } finally {
+
+    choosingChapterThree = false;
+
+  }
+
+}
+
+let cutieSecretAttempts = 0;
+
+function showChapterThreeRiddle() {
+
+  if (!chapterThreeChosen || chapterThreeUnlocked) return;
+
+  const container = document.getElementById("cutieRewards");
+
+  if (!container) return;
+
+  document.getElementById("chapterThreeRiddle")?.remove();
+
+  const riddle = document.createElement("div");
+
+  riddle.id = "chapterThreeRiddle";
+
+  riddle.innerHTML = `
+
+    <hr style="border:1px solid #d9b66f;opacity:0.4;">
+
+    <img src="floki-misterioso.png" style="width:120px;">
+
+    <h3>✦ El último secreto ✦</h3>
+
+    <p>
+      Mamá, antes de abrir tu tesoro,
+      quiero comprobar si recuerdas aquella aventura
+      en la que papá y tú hicieron llorar a una pequeña reina.
+    </p>
+
+    <p>
+      ¿Recuerdas cómo se llamaba aquel elefante de peluche?
+    </p>
+
+    <input id="chapterThreeSecret"
+      type="text"
+      autocomplete="off"
+      placeholder="La palabra secreta">
+
+    <button class="gold" onclick="unlockChapterThreeChest()">
+      Abrir mi tesoro
+    </button>
+
+    <p id="chapterThreeSecretHint"></p>
+
+  `;
+
+  container.appendChild(riddle);
+
+}
+
+async function unlockChapterThreeChest() {
+
+  if (!currentUser || !chapterThreeChosen) return;
+
+  if (chapterThreeUnlocked) return;
+
+  const input = document.getElementById("chapterThreeSecret");
+  const hint = document.getElementById("chapterThreeSecretHint");
+
+  if (!input || !hint || input.disabled) return;
+
+  const word = input.value.trim();
+
+  if (!word) return;
+
+  const userId = currentUser.id;
+
+  input.disabled = true;
+
+  try {
+
+    const { data, error } = await db.rpc(
+      "unlock_chest",
+      {
+        p_chapter: 3,
+        p_word: word
+      }
+    );
+
+    if (currentUser?.id !== userId) return;
+
+    if (document.getElementById("chapterThreeSecret") !== input) return;
+
+    if (error) throw error;
+
+    if (data !== true) {
+
+      cutieSecretAttempts++;
+
+      const hints = [
+        "🐱 Su nombre significa algo adorable en inglés.",
+        "🐱 Tiene cinco letras y comienza por C.",
+        "🐱 Vamos, mamá… C U _ I E."
+      ];
+
+      hint.textContent = hints[
+        Math.min(cutieSecretAttempts - 1, hints.length - 1)
+      ];
+
+      hint.style.color = "#e5bc70";
+
+      input.value = "";
+
+      return;
+
+    }
+
+    
+chapterThreeUnlocked = true;
+cutieSecretAttempts = 0;
+
+renderChapterThreeChests();
+
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return;
+
+    hint.textContent =
+      "La magia está fallando. Inténtalo nuevamente.";
+
+    console.error(error);
+
+  } finally {
+
+    input.disabled = false;
+
+  }
+
+}
+
+async function loadChapterThreeReward() {
+
+  if (!currentUser || !chapterThreeUnlocked) return;
+
+  const userId = currentUser.id;
+  const container = document.getElementById("cutieRewards");
+
+  if (!container) return;
+
+  document.getElementById("chapterThreeReward")?.remove();
+
+  const reward = document.createElement("div");
+
+  reward.id = "chapterThreeReward";
+
+  reward.textContent = "Revelando tu tesoro...";
+
+  container.appendChild(reward);
+
+  try {
+
+    const { data, error } = await db.rpc(
+      "get_chosen_reward",
+      { p_chapter: 3 }
+    );
+
+    if (currentUser?.id !== userId) return;
+
+    if (document.getElementById("chapterThreeReward") !== reward) return;
+
+    if (error) throw error;
+
+    const prize = Array.isArray(data) ? data[0] : data;
+
+    if (!prize) {
+      reward.textContent = "No encontramos tu recompensa.";
+      return;
+    }
+
+    reward.innerHTML = `
+      <hr style="border:1px solid #d9b66f;opacity:0.4;">
+
+      <img src="floki-feliz.png" style="width:120px;">
+
+      <h2>✨ ¡Tesoro desbloqueado! ✨</h2>
+
+      <p>¡Lo conseguiste, mamá! Es hora de vivir una nueva aventura con papá.</p>
+
+      <h3 id="chapterThreeRewardTitle"
+        style="color:#e5bc70;"></h3>
+
+      <p id="chapterThreeRewardDescription"></p>
+
+      
+<div id="chapterThreeEvidence">
+
+  <hr style="border:1px solid #d9b66f;opacity:0.4;">
+
+  <h2>✦ Nuestros recuerdos ✦</h2>
+
+  <img src="bebe-azul.png" style="width:100px;">
+
+  <p>
+    ¡Mamá! Cuando vivas esta aventura con papá,
+    no olvides guardar algunas fotografías.
+    Quiero que estos recuerdos formen parte
+    de nuestra leyenda.
+  </p>
+
+  <form onsubmit="uploadChapterThreeEvidence(event)">
+
+    <input
+      type="file"
+      id="chapterThreeEvidencePhoto"
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+      required
+    >
+
+    <button class="gold" type="submit">
+      Guardar nuestros recuerdos
+    </button>
+
+  </form>
+
+  <p id="chapterThreePhotoStatus"></p>
+
+  <div id="chapterThreeGallery"
+    style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
+  </div>
+
+  <div id="chapterThreeCompleted" class="hidden">
+
+    <h3>✨ Capítulo III completado ✨</h3>
+
+    <p>Un nuevo recuerdo forma parte de nuestra historia.</p>
+
+  </div>
+
+  
+<div id="chapterThreeDiary" class="hidden">
+
+  <hr style="border:1px solid #d9b66f;opacity:0.4;">
+
+  <h2>✦ Nuestro diario de aventuras ✦</h2>
+
+  <img src="floki-companero.png" style="width:120px;">
+
+  <p>
+    Mamá, las fotografías guardan lo que vivimos,
+    pero las palabras guardan lo que sentimos.
+  </p>
+
+  <p>
+    ¿Qué fue lo que más disfrutaste de esta aventura
+    con papá?
+  </p>
+
+  <form onsubmit="saveChapterThreeMemory(event)">
+
+    <textarea
+      id="chapterThreeMemory"
+      rows="5"
+      placeholder="Escribe aquí un pedacito de nuestra historia..."
+      required
+      style="width:100%;box-sizing:border-box;resize:vertical;">
+    </textarea>
+
+    <button class="gold" type="submit">
+      Guardar en nuestra leyenda
+    </button>
+
+  </form>
+
+  <p id="chapterThreeMemoryStatus"></p>
+
+</div>
+
+
+</div>
+
+    `;
+
+    document.getElementById(
+      "chapterThreeRewardTitle"
+    ).textContent = prize.reward_title || "";
+
+    document.getElementById(
+      "chapterThreeRewardDescription"
+    ).textContent = prize.reward_description || "";
+
+await loadChapterThreeGallery();
+
+if (currentUser?.id !== userId) return;
+
+if (document.getElementById(
+  "chapterThreeReward"
+) !== reward) return;
+
+const { data: progress, error: progressError } =
+  await db
+    .from("adventure_progress")
+    .select("completed")
+    .eq("user_id", userId)
+    .eq("chapter", 3)
+    .single();
+
+if (progressError) throw progressError;
+
+if (currentUser?.id !== userId) return;
+
+if (document.getElementById(
+  "chapterThreeReward"
+) !== reward) return;
+
+if (progress?.completed === true) {
+
+  show("chapterThreeCompleted");
+
+  show("chapterThreeDiary");
+
+  await loadChapterThreeDiary();
+
+}
+
+  } catch (error) {
+
+    reward.textContent =
+      "No pudimos revelar tu tesoro. Inténtalo nuevamente.";
+
+    console.error(error);
+
+  }
+
+}
+
+async function uploadChapterThreeEvidence(event) {
+
+  event.preventDefault();
+
+  if (!currentUser || !chapterThreeUnlocked) return;
+
+  const userId = currentUser.id;
+  const form = event.currentTarget;
+
+  const input = document.getElementById(
+    "chapterThreeEvidencePhoto"
+  );
+
+  const status = document.getElementById(
+    "chapterThreePhotoStatus"
+  );
+
+  const button = form.querySelector("button");
+
+  if (button.disabled) return;
+
+  const files = Array.from(input.files);
+
+  const extensions = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  };
+
+  if (!files.length) return;
+
+  for (const file of files) {
+
+    if (!extensions[file.type]) {
+      status.textContent =
+        "Selecciona fotografías JPG, PNG o WEBP.";
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      status.textContent =
+        "Cada fotografía debe pesar máximo 10 MB.";
+      return;
+    }
+
+  }
+
+  button.disabled = true;
+
+  let saved = 0;
+
+  try {
+
+    const { data: progress, error: progressError } =
+      await db
+        .from("adventure_progress")
+        .select("completed, unlocked")
+        .eq("user_id", userId)
+        .eq("chapter", 3)
+        .single();
+
+    if (progressError) throw progressError;
+
+    if (currentUser?.id !== userId) return;
+
+    if (!progress.unlocked) {
+      throw new Error("Tesoro bloqueado");
+    }
+
+    let completed = progress.completed === true;
+
+    for (const file of files) {
+
+      if (currentUser?.id !== userId) return;
+
+      status.textContent =
+        "Guardando recuerdo " +
+        (saved + 1) + " de " + files.length + "...";
+
+      const path =
+        userId + "/chapter-3/" +
+        crypto.randomUUID() + "." +
+        extensions[file.type];
+
+      const { error: uploadError } =
+        await db.storage
+          .from("adventure-photos")
+          .upload(path, file);
+
+      if (uploadError) throw uploadError;
+
+      saved++;
+
+      if (currentUser?.id !== userId) return;
+
+      if (!completed) {
+
+        const { data, error } = await db.rpc(
+          "complete_chapter",
+          {
+            p_chapter: 3,
+            p_photo_path: path
+          }
+        );
+
+        if (error) throw error;
+
+        if (data !== true) {
+          throw new Error(
+            "No se pudo completar el capítulo"
+          );
+        }
+
+        completed = true;
+
+      }
+
+    }
+
+    if (currentUser?.id !== userId) return;
+
+    if (document.getElementById(
+      "chapterThreeEvidencePhoto"
+    ) !== input) return;
+
+    if (completed) {
+
+      show("chapterThreeCompleted");
+      show("chapterThreeDiary");
+
+      await loadChapterThreeDiary();
+
+    }
+
+    form.reset();
+
+    await loadChapterThreeGallery();
+
+    if (currentUser?.id !== userId) return;
+
+    status.textContent =
+      "✦ " + saved +
+      " recuerdos guardados en nuestra leyenda ✦";
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return;
+
+    status.textContent =
+      "Fotografías guardadas: " + saved +
+      ". No se pudo finalizar la operación.";
+
+    console.error(error);
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+}
+
+async function loadChapterThreeGallery() {
+
+  if (!currentUser || !chapterThreeUnlocked) return;
+
+  const userId = currentUser.id;
+
+  const gallery = document.getElementById(
+    "chapterThreeGallery"
+  );
+
+  if (!gallery) return;
+
+  gallery.textContent = "Recuperando nuestros recuerdos...";
+
+  try {
+
+    const folder = userId + "/chapter-3";
+
+    const photos = [];
+    let offset = 0;
+
+    while (true) {
+
+      const { data, error } = await db.storage
+        .from("adventure-photos")
+        .list(folder, {
+          limit: 100,
+          offset: offset,
+          sortBy: {
+            column: "created_at",
+            order: "asc"
+          }
+        });
+
+      if (error) throw error;
+
+      photos.push(...(data || []));
+
+      if (!data || data.length < 100) break;
+
+      offset += 100;
+
+    }
+
+    if (currentUser?.id !== userId) return;
+
+    if (document.getElementById(
+      "chapterThreeGallery"
+    ) !== gallery) return;
+
+    gallery.replaceChildren();
+
+    for (const photo of photos) {
+
+      const { data, error } = await db.storage
+        .from("adventure-photos")
+        .createSignedUrl(
+          folder + "/" + photo.name,
+          3600
+        );
+
+      if (currentUser?.id !== userId) return;
+
+      if (error || !data?.signedUrl) continue;
+
+      const image = document.createElement("img");
+
+      image.src = data.signedUrl;
+      image.alt = "Un recuerdo de nuestra aventura";
+      image.loading = "lazy";
+
+      image.style.cssText = `
+        width:100%;
+        height:180px;
+        object-fit:cover;
+        border-radius:12px;
+        border:1px solid #d9b66f;
+        cursor:pointer;
+      `;
+
+      image.onclick = () => {
+        window.open(
+          data.signedUrl,
+          "_blank",
+          "noopener,noreferrer"
+        );
+      };
+
+      gallery.appendChild(image);
+
+    }
+
+    if (!photos.length) {
+
+      gallery.textContent =
+        "Nuestra próxima aventura todavía está por escribirse.";
+
+    }
+
+  } catch (error) {
+
+    gallery.textContent =
+      "No pudimos recuperar nuestros recuerdos.";
+
+    console.error(error);
+
+  }
+
+}
+
+async function saveChapterThreeMemory(event) {
+
+  event.preventDefault();
+
+  if (!currentUser || !chapterThreeUnlocked) return;
+
+  const userId = currentUser.id;
+  const form = event.currentTarget;
+
+  const input = document.getElementById(
+    "chapterThreeMemory"
+  );
+
+  const status = document.getElementById(
+    "chapterThreeMemoryStatus"
+  );
+
+  const button = form.querySelector("button");
+  const message = input.value.trim();
+
+  if (!message || button.disabled) return;
+
+  if (message.length > 2000) {
+
+    status.textContent =
+      "El mensaje debe tener máximo 2000 caracteres.";
+
+    return;
+
+  }
+
+  button.disabled = true;
+
+  status.textContent =
+    "Escribiendo en nuestra leyenda...";
+
+  try {
+
+    const { data: progress, error: progressError } =
+      await db
+        .from("adventure_progress")
+        .select("completed")
+        .eq("user_id", userId)
+        .eq("chapter", 3)
+        .single();
+
+    if (progressError) throw progressError;
+
+    if (currentUser?.id !== userId) return;
+
+    if (!progress.completed) {
+
+      status.textContent =
+        "Primero debemos completar nuestra aventura.";
+
+      return;
+
+    }
+
+    const { error } = await db
+      .from("adventure_memories")
+      .insert({
+        user_id: userId,
+        chapter: 3,
+        message: message
+      });
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    if (document.getElementById(
+      "chapterThreeMemory"
+    ) !== input) return;
+
+    form.reset();
+
+    status.textContent =
+      "✦ Un nuevo recuerdo en nuestra leyenda ✦";
+
+    await loadChapterThreeDiary();
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return;
+
+    status.textContent =
+      "No pudimos guardar tu recuerdo. " +
+      "Inténtalo nuevamente.";
+
+    console.error(error);
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+}
+
+async function loadChapterThreeDiary() {
+
+  if (!currentUser || !chapterThreeUnlocked) return;
+
+  const userId = currentUser.id;
+
+  const diary = document.getElementById(
+    "chapterThreeDiary"
+  );
+
+  const status = document.getElementById(
+    "chapterThreeMemoryStatus"
+  );
+
+  if (!diary || !status) return;
+
+  let entries = document.getElementById(
+    "chapterThreeDiaryEntries"
+  );
+
+  if (!entries) {
+
+    entries = document.createElement("div");
+
+    entries.id = "chapterThreeDiaryEntries";
+
+    diary.appendChild(entries);
+
+  }
+
+  entries.replaceChildren();
+
+  try {
+
+    const { data, error } = await db
+      .from("adventure_memories")
+      .select("message, created_at")
+      .eq("user_id", userId)
+      .eq("chapter", 3)
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    if (document.getElementById(
+      "chapterThreeDiaryEntries"
+    ) !== entries) return;
+
+    if (!data || data.length === 0) {
+
+      entries.textContent =
+        "Nuestra historia todavía tiene páginas por escribir.";
+
+      return;
+
+    }
+
+    for (const memory of data) {
+
+      const card = document.createElement("div");
+
+      card.style.padding = "20px";
+      card.style.marginTop = "15px";
+      card.style.border = "1px solid #85734a";
+      card.style.borderRadius = "12px";
+      card.style.background = "#14271f";
+
+      const date = document.createElement("p");
+
+      date.style.color = "#e7c87c";
+      date.style.fontSize = "13px";
+
+      date.textContent = new Date(
+        memory.created_at
+      ).toLocaleDateString("es-ES", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Australia/Sydney"
+      });
+
+      const message = document.createElement("p");
+
+      message.style.whiteSpace = "pre-wrap";
+      message.style.overflowWrap = "anywhere";
+      message.textContent = memory.message;
+
+      card.append(date, message);
+
+      entries.appendChild(card);
+
+    }
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return;
+
+    status.textContent =
+      "No pudimos recuperar nuestros recuerdos.";
+
+    console.error(error);
+
+  }
+
+}
+
+async function saveAdminCutieBossCode(event) {
+
+  event.preventDefault();
+
+  if (!currentUser) return;
+
+  if (currentUser.app_metadata?.adventure_role !== "admin") {
+    return;
+  }
+
+  const userId = currentUser.id;
+  const form = event.currentTarget;
+
+  const input = document.getElementById(
+    "adminCutieBossCode"
+  );
+
+  const status = document.getElementById(
+    "adminCutieBossStatus"
+  );
+
+  const button = form.querySelector("button");
+
+  const code = input.value.trim();
+
+  if (button.disabled) return;
+
+  if (code.length < 4) {
+
+    status.textContent =
+      "El código debe tener mínimo 4 caracteres.";
+
+    return;
+
+  }
+
+  button.disabled = true;
+
+  status.textContent =
+    "Guardando el secreto del guardián...";
+
+  try {
+
+    const { error } = await db.rpc(
+      "save_cutie_boss_code",
+      {
+        p_code: code
+      }
+    );
+
+    if (error) throw error;
+
+    if (currentUser?.id !== userId) return;
+
+    form.reset();
+
+    status.style.color = "#9de5ae";
+
+    status.textContent =
+      "✦ Código de victoria guardado correctamente ✦";
+
+  } catch (error) {
+
+    if (currentUser?.id !== userId) return;
+
+    status.style.color = "#ff9999";
+
+    status.textContent =
+      "No pudimos guardar el código. Inténtalo nuevamente.";
+
+    console.error(error);
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+}
+
 render();
 checkSession();
 
