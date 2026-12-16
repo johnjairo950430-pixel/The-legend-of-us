@@ -1891,8 +1891,11 @@ async function loadChapterTwoGallery() {
     if (currentUser?.id !== userId) return;
 
     const photos = (data || []).filter(
-      photo => photo.id
-    );
+  photo =>
+    photo.id &&
+    photo.name !== ".emptyFolderPlaceholder" &&
+    photo.metadata?.mimetype?.startsWith("image/")
+);
 
     count.textContent =
       photos.length + " recuerdos guardados";
@@ -5948,7 +5951,14 @@ async function loadChapterThreeGallery() {
 
       if (error) throw error;
 
-      photos.push(...(data || []));
+     photos.push(
+  ...(data || []).filter(
+    photo =>
+      photo.id &&
+      photo.name !== ".emptyFolderPlaceholder" &&
+      photo.metadata?.mimetype?.startsWith("image/")
+  )
+);
 
       if (!data || data.length < 100) break;
 
