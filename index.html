@@ -647,7 +647,47 @@ style="margin-top:30px;">
   <p id="adminCutieBossStatus"></p>
 
 </div>
+<div style="margin:25px 0;padding:20px;border:1px solid #b99b54;border-radius:15px;background:#14271f;">
 
+  <h3>✦ El archivo de nuestra leyenda ✦</h3>
+
+  <img src="floki-companero.png"
+       style="width:110px;">
+
+  <p>
+    Cada aventura deja recuerdos.
+    Aquí podrás descubrir todo lo que mamá
+    ha guardado en nuestra historia.
+  </p>
+
+  <p>Selecciona una aventurera</p>
+
+  <select id="adminMemoryUser"></select>
+
+  <p>Selecciona un capítulo</p>
+
+  <select id="adminMemoryChapter">
+    <option value="1">Capítulo I</option>
+    <option value="2">Capítulo II</option>
+    <option value="3">Capítulo III</option>
+  </select>
+
+  <button class="gold"
+          type="button"
+          id="adminMemoryButton"
+          disabled>
+    ✦ Consultar recuerdos ✦
+  </button>
+
+  <p id="adminMemoryStatus"></p>
+
+  <div id="adminMemoryProgress"></div>
+
+  <div id="adminMemoryGallery"></div>
+
+  <div id="adminMemoryDiary"></div>
+
+</div>
 <hr style="border:1px solid #b99b54;opacity:0.4;">
 
   <h3>✦ Editor de aventuras ✦</h3>
@@ -2795,6 +2835,63 @@ async function openAdminPanel() {
   show("adminPanel");
 
   await loadAdminChapters();
+ await loadAdminAdventurers();
+}
+ async function loadAdminAdventurers() {
+
+    if (currentUser?.app_metadata?.adventure_role !== "admin") return;
+
+    const userId = currentUser.id;
+    const select = document.getElementById("adminMemoryUser");
+    const status = document.getElementById("adminMemoryStatus");
+    const button = document.getElementById("adminMemoryButton");
+
+    select.replaceChildren();
+    button.disabled = true;
+    select.disabled = true;
+
+    document.getElementById("adminMemoryProgress").replaceChildren();
+    document.getElementById("adminMemoryGallery").replaceChildren();
+    document.getElementById("adminMemoryDiary").replaceChildren();
+
+    status.textContent = "Buscando aventureros...";
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "admin_get_adventurers"
+        );
+
+        if (currentUser?.id !== userId) return;
+
+        if (error) throw error;
+
+        for (const adventurer of data || []) {
+
+            const option = document.createElement("option");
+
+            option.value = adventurer.user_id;
+            option.textContent = adventurer.email;
+
+            select.appendChild(option);
+        }
+
+        if (!select.options.length) {
+            status.textContent = "No hay aventureros registrados.";
+            return;
+        }
+
+        select.disabled = false;
+        status.textContent = "Selecciona una cuenta y un capítulo.";
+
+    } catch (error) {
+
+        if (currentUser?.id !== userId) return;
+
+        console.error(error);
+        status.textContent = "No pudimos cargar los aventureros.";
+
+    }
 }
 let adminChapters = [];
 
