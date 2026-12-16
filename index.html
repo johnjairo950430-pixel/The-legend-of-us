@@ -748,6 +748,13 @@ style="width:100%;box-sizing:border-box;"></textarea>
 
   <p>20 de enero de 2027</p>
 
+<div id="chapterThreeStory"
+     style="white-space:pre-wrap;
+            line-height:1.8;
+            margin:25px auto;
+            max-width:750px;">
+</div>
+
   <h3>Save the Forgotten Queen</h3>
 
   <p>
@@ -3431,6 +3438,10 @@ if (c.chapter === 3) {
   hide("chapter");
   hide("chapterTwo");
   hide("welcome");
+ 
+document.getElementById("chapterThreeStory").textContent =
+  c.description || "";
+
   show("chapterThree");
   await loadCutieProgress();
 }
