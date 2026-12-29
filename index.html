@@ -582,7 +582,54 @@ style="margin-top:30px;">
   </div>
 
   <p id="adventureHeartCount"></p>
+<div id="flokiInventory" class="hidden"
+  style="margin:25px 0;padding:18px;
+  border:1px solid #b99b54;
+  border-radius:15px;background:#14271f;">
 
+  <details id="flokiBackpack">
+
+    <summary style="cursor:pointer;
+      color:#e4c58b;font-size:19px;">
+      🎒 La mochila secreta de Floki
+    </summary>
+
+    <p style="font-style:italic;">
+      Mis patitas saben algo que tú no sabes...
+    </p>
+
+    <p id="flokiInventoryCount">
+      0 objetos recuperados
+    </p>
+
+    <div id="flokiInventoryItems"
+      style="display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(90px,1fr));
+      gap:12px;margin:20px 0;">
+    </div>
+
+    <form id="flokiInventoryForm">
+
+      <input
+        id="flokiInventoryCode"
+        type="text"
+        placeholder="Introduce un código misterioso"
+        maxlength="100"
+        autocomplete="off"
+        required
+      >
+
+      <button class="gold" type="submit">
+        ✦ Registrar fragmento
+      </button>
+
+    </form>
+
+    <p id="flokiInventoryStatus" role="status"></p>
+
+  </details>
+
+</div>
   <div id="adventureChapterList"
   style="display:grid;
   gap:15px;
@@ -3575,7 +3622,155 @@ async function start() {
 
   hearts.replaceChildren();
   list.replaceChildren();
+const backpack = document.getElementById("flokiInventory");
+const backpackForm = document.getElementById("flokiInventoryForm");
+const backpackInput = document.getElementById("flokiInventoryCode");
+const backpackStatus = document.getElementById("flokiInventoryStatus");
+const backpackItems = document.getElementById("flokiInventoryItems");
+const backpackCount = document.getElementById("flokiInventoryCount");
 
+backpack.classList.add("hidden");
+backpackItems.replaceChildren();
+backpackStatus.textContent = "";
+backpackInput.value = "";
+
+const backpackToken = Symbol();
+backpack.loadToken = backpackToken;
+
+const backpackIsCurrent = () =>
+  currentUser?.id === userId &&
+  backpack.loadToken === backpackToken;
+
+async function loadBackpackItems() {
+
+  const { data, error } = await db.rpc("get_floki_inventory");
+
+  if (error) throw error;
+  if (!backpackIsCurrent()) return;
+
+  const items = data || [];
+
+  backpackItems.replaceChildren();
+
+  backpackCount.textContent =
+    items.length + " objetos recuperados";
+
+  items.forEach(item => {
+
+    const card = document.createElement("div");
+
+    card.style.cssText =
+      "padding:15px;border:1px solid #b99b54;" +
+      "border-radius:12px;background:#263d30;" +
+      "text-align:center;";
+
+    const letter = document.createElement("strong");
+
+    letter.style.cssText =
+      "font-size:30px;color:#e4c58b;";
+
+    letter.textContent = item.letter || "✦";
+
+    const title = document.createElement("p");
+
+    title.style.fontSize = "12px";
+    title.textContent = item.title;
+
+    card.append(letter, title);
+    backpackItems.appendChild(card);
+
+  });
+
+}
+
+backpackForm.onsubmit = async event => {
+
+  event.preventDefault();
+
+  if (!backpackIsCurrent()) return;
+
+  const code = backpackInput.value.trim();
+  if (!code) return;
+
+  const button = backpackForm.querySelector("button");
+  button.disabled = true;
+
+  backpackStatus.textContent =
+    "Floki está examinando tu tesoro...";
+
+  try {
+
+    const { data, error } = await db.rpc(
+      "redeem_floki_item",
+      { p_code: code }
+    );
+
+    if (error) throw error;
+    if (!backpackIsCurrent()) return;
+
+    if (data !== true) {
+
+      backpackStatus.textContent =
+        "🐾 Mmm... mis patitas no reconocen ese código.";
+
+      return;
+    }
+
+    backpackInput.value = "";
+
+    await loadBackpackItems();
+
+    if (!backpackIsCurrent()) return;
+
+    backpackStatus.textContent =
+      "🐾 ¡Tesoro guardado! Esto queda entre nosotros...";
+
+  } catch (error) {
+
+    if (backpackIsCurrent()) {
+      backpackStatus.textContent =
+        "No se pudo registrar el fragmento. Intenta nuevamente.";
+    }
+
+  } finally {
+
+    if (backpackIsCurrent()) button.disabled = false;
+
+  }
+
+};
+
+void (async () => {
+
+  try {
+
+    const { data, error } = await db.rpc(
+      "is_floki_inventory_unlocked"
+    );
+
+    if (error) throw error;
+    if (!backpackIsCurrent()) return;
+
+    if (data === true) {
+
+      backpack.classList.remove("hidden");
+
+      backpackForm.querySelector("button").disabled = false;
+
+      await loadBackpackItems();
+
+    }
+
+  } catch (error) {
+
+    if (backpackIsCurrent()) {
+      backpackStatus.textContent =
+        "No se pudo cargar la mochila.";
+    }
+
+  }
+
+})();
   document.getElementById("adventureHeartCount").textContent = "";
 
   status.textContent = "Descubriendo nuestra leyenda...";
