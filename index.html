@@ -479,6 +479,40 @@ body:has(#guardianPrologue:not(.hidden)) #companionsSignature {
 /* ===== FIN CAPITULO III ===== */
 
 
+
+/* Chapter IV narrative only */
+#chapterFour .alliance-story-card {
+  margin: 25px auto;
+  padding: clamp(18px, 5vw, 36px);
+  max-width: 750px;
+  background: rgba(20,39,31,.92);
+  border: 1px solid #b99b54;
+  border-radius: 15px;
+  box-sizing: border-box;
+  animation: allianceSceneEnter .45s ease both;
+}
+#chapterFour .alliance-story-text {
+  white-space: pre-wrap;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  margin: 22px auto;
+  max-width: 650px;
+}
+#chapterFour .alliance-story-companion {
+  display: block;
+  width: 118px;
+  max-width: 45%;
+  margin: 16px auto;
+  object-fit: contain;
+}
+#chapterFour .alliance-story-card button { margin: 8px 5px; }
+@keyframes allianceSceneEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #chapterFour .alliance-story-card { animation: none; }
+}
 </style>
 </head>
 
@@ -889,7 +923,9 @@ style="width:100%;box-sizing:border-box;"></textarea>
     max-width:750px;">
   </div>
 
-  <div style="margin:25px auto;
+  <div id="allianceStoryScenes" class="hidden"></div>
+
+  <div id="allianceChallengePanel" class="hidden" style="margin:25px auto;
     padding:20px;
     border:1px solid #b99b54;
     border-radius:15px;
@@ -3689,7 +3725,7 @@ function clearAllianceView() {
   panel.classList.add("hidden");
   for (const id of [
     "chapterFourStory", "allianceFragments", "allianceStatus",
-    "allianceCelebration", "allianceRewards"
+    "allianceStoryScenes", "allianceCelebration", "allianceRewards"
   ]) {
     document.getElementById(id).replaceChildren();
   }
@@ -3699,7 +3735,7 @@ function clearAllianceView() {
   form.reset();
   form.onsubmit = null;
   form.querySelector("button").disabled = true;
-  for (const id of ["allianceForm", "allianceCelebration", "allianceRewards"]) {
+  for (const id of ["allianceForm", "allianceStoryScenes", "allianceChallengePanel", "allianceCelebration", "allianceRewards"]) {
     document.getElementById(id).classList.add("hidden");
   }
 }
@@ -4197,12 +4233,14 @@ async function loadAllianceRewards(isCurrent) {
   }
 
 }
-async function loadAllianceProgress() {
-
+async function loadAllianceProgress(chapterState = null) {
   if (!currentUser) return;
 
   const userId = currentUser.id;
   const panel = document.getElementById("chapterFour");
+  const intro = document.getElementById("chapterFourStory");
+  const scenePanel = document.getElementById("allianceStoryScenes");
+  const challengePanel = document.getElementById("allianceChallengePanel");
   const progress = document.getElementById("allianceProgress");
   const fragments = document.getElementById("allianceFragments");
   const form = document.getElementById("allianceForm");
@@ -4220,167 +4258,309 @@ async function loadAllianceProgress() {
     panel.allianceToken === token &&
     !panel.classList.contains("hidden");
 
-  fragments.replaceChildren();
+  let story = new Map();
+  let solved = false;
+  let complete = false;
+  let rewardRound = 0;
+  let sceneRound = 0;
 
-  form.classList.add("hidden");
-  celebration.classList.add("hidden");
-  rewards.classList.add("hidden");
+  function hideRewards() {
+    rewardRound++;
+    rewards.classList.add("hidden");
+    rewards.replaceChildren();
+  }
 
-  celebration.replaceChildren();
-  rewards.replaceChildren();
-
-  button.disabled = true;
-  form.onsubmit = null;
-  input.value = "";
-  status.textContent = "";
-
-  progress.textContent = "Buscando los fragmentos...";
-
-  function showAllianceRestored() {
-
+  function hideChallenge() {
+    challengePanel.classList.add("hidden");
     form.classList.add("hidden");
-
-    const message = document.createElement("h3");
-
-    message.textContent = "✦ La alianza ha sido restaurada ✦";
-    message.style.color = "#e7c87c";
-
-    const text = document.createElement("p");
-
-    text.textContent =
-      "Los guardianes han cumplido su misión. " +
-      "Ahora un nuevo secreto está a punto de revelarse.";
-
-    celebration.replaceChildren(message, text);
-    celebration.classList.remove("hidden");
     button.disabled = true;
-    void loadAllianceRewards(isCurrent);
+    input.value = "";
+    status.textContent = "";
   }
 
-  try {
+  function action(label, callback) {
+    const control = document.createElement("button");
+    control.className = "gold";
+    control.type = "button";
+    control.textContent = label;
+    control.onclick = () => {
+      if (isCurrent()) callback();
+    };
+    return control;
+  }
 
-    const [inventory, complete, solved] = await Promise.all([
-      db.rpc("get_floki_inventory"),
-      db.rpc("has_guardian_fragments"),
-      db.rpc("is_guardian_alliance_solved")
-    ]);
-
-    if (inventory.error) throw inventory.error;
-    if (complete.error) throw complete.error;
-    if (solved.error) throw solved.error;
-
+  function showSceneStatus(message, retry = null) {
     if (!isCurrent()) return;
-
-    const items = (inventory.data || []).filter(item =>
-      [2, 3, 4, 5, 6].includes(Number(item.item_id))
-    );
-
-    progress.textContent =
-      items.length + " de 5 fragmentos recuperados";
-
-    items.forEach(item => {
-
-      const card = document.createElement("div");
-
-      card.style.cssText =
-        "padding:18px;" +
-        "min-width:45px;" +
-        "border:1px solid #b99b54;" +
-        "border-radius:12px;" +
-        "background:#253c30;" +
-        "font-size:26px;" +
-        "font-weight:bold;" +
-        "color:#e7c87c;";
-
-      card.textContent = item.letter;
-
-      fragments.appendChild(card);
-
-    });
-
-    if (solved.data === true) {
-
-      showAllianceRestored();
-
-    } else if (complete.data === true) {
-
-      form.classList.remove("hidden");
-      button.disabled = false;
-
-    } else {
-
-      status.textContent =
-        "Aún existen fragmentos esperando ser encontrados...";
-
+    scenePanel.classList.remove("hidden");
+    scenePanel.textContent = message;
+    if (retry) {
+      scenePanel.appendChild(document.createElement("br"));
+      scenePanel.appendChild(action("✦ Intentar nuevamente", retry));
     }
-
-  } catch (error) {
-
-    if (isCurrent()) {
-      status.textContent =
-        "No se pudo cargar la alianza. Intenta nuevamente.";
-    }
-
-    return;
-
   }
+
+  async function fetchStory(required) {
+    const { data, error } = await db.rpc("get_guardian_alliance_story");
+    if (error) throw error;
+    if (!isCurrent()) return false;
+    const scenes = new Map(
+      (data || []).map(scene => [Number(scene.scene_number), scene])
+    );
+    if (!required.every(number => scenes.has(number))) {
+      throw new Error("Las escenas aún no están disponibles");
+    }
+    story = scenes;
+    return true;
+  }
+
+  function showFinalRewards() {
+    if (!isCurrent()) return;
+    sceneRound++;
+    intro.classList.add("hidden");
+    scenePanel.classList.add("hidden");
+    scenePanel.replaceChildren();
+    hideChallenge();
+
+    const heading = document.createElement("h3");
+    heading.textContent = "✦ La alianza ha sido restaurada ✦";
+    heading.style.color = "#e7c87c";
+    const message = document.createElement("p");
+    message.textContent = "Los guardianes han cumplido su misión.";
+
+    celebration.replaceChildren(
+      heading,
+      message,
+      action("↺ Revivir la historia", () => void beginReplay())
+    );
+    celebration.classList.remove("hidden");
+    rewards.classList.remove("hidden");
+    const round = ++rewardRound;
+    void loadAllianceRewards(() =>
+      isCurrent() && rewardRound === round &&
+      !rewards.classList.contains("hidden")
+    );
+  }
+
+  function renderScene(number, replay = false, focus = false) {
+    if (!isCurrent()) return;
+    const scene = story.get(number);
+    if (!scene) {
+      showSceneStatus("No pudimos recuperar esta parte de la historia.");
+      return;
+    }
+
+    const round = ++sceneRound;
+    hideRewards();
+    hideChallenge();
+    intro.classList.add("hidden");
+    celebration.classList.add("hidden");
+    celebration.replaceChildren();
+
+    const article = document.createElement("article");
+    article.className = "alliance-story-card";
+
+    const step = document.createElement("p");
+    const roman = ["I", "II", "III", "IV", "V", "VI"];
+    step.className = "subtitle";
+    step.textContent = "✦ ESCENA " + roman[number - 1] + " ✦";
+
+    const heading = document.createElement("h2");
+    heading.textContent = scene.scene_title || "";
+    heading.tabIndex = -1;
+
+    article.append(step, heading);
+
+    if (number === 1 || number === 4 || number === 6) {
+      const image = document.createElement("img");
+      image.src = number === 6 ? "bebe-azul.png" : "floki-companero.png";
+      image.alt = number === 6 ? "La bebé" : "Floki";
+      image.className = "alliance-story-companion";
+      article.appendChild(image);
+    }
+
+    const body = document.createElement("p");
+    body.className = "alliance-story-text";
+    body.textContent = scene.scene_text || "";
+    article.appendChild(body);
+
+    const nextLabels = {
+      1: "Continuar la historia ✦",
+      2: "Descubrir el secreto ✦",
+      3: "Continuar la historia ✦",
+      4: "Continuar la historia ✦",
+      5: "Descubrir los tesoros ✦",
+      6: "✦ Ver los tres cofres"
+    };
+
+    if (number !== 3 || replay) {
+      article.appendChild(action(nextLabels[number], () => {
+        if (round !== sceneRound) return;
+        if (number === 6) showFinalRewards();
+        else renderScene(number + 1, replay, true);
+      }));
+    }
+
+    if (replay) {
+      article.appendChild(action("Volver a los tesoros", () => {
+        if (round === sceneRound) showFinalRewards();
+      }));
+    }
+
+    scenePanel.replaceChildren(article);
+    scenePanel.classList.remove("hidden");
+
+    if (number === 3) {
+      challengePanel.classList.remove("hidden");
+      if (!replay && complete && !solved) {
+        form.classList.remove("hidden");
+        button.disabled = false;
+      } else {
+        status.textContent = "✦ La alianza ha sido restaurada ✦";
+      }
+    }
+
+    if (focus) heading.focus({ preventScroll: true });
+  }
+
+  async function beginReplay() {
+    if (!isCurrent() || !solved) return;
+    hideRewards();
+    hideChallenge();
+    celebration.classList.add("hidden");
+    intro.classList.add("hidden");
+    showSceneStatus("Recuperando nuestra historia...");
+    try {
+      if (await fetchStory([1, 2, 3, 4, 5, 6])) {
+        renderScene(1, true, true);
+      }
+    } catch (error) {
+      showSceneStatus("No pudimos recuperar nuestra historia.", () => void beginReplay());
+      console.error(error);
+    }
+  }
+
+  async function revealPostStory() {
+    if (!isCurrent() || !solved) return;
+    hideChallenge();
+    hideRewards();
+    intro.classList.add("hidden");
+    showSceneStatus("✦ La alianza ha sido restaurada ✦");
+    try {
+      if (await fetchStory([4, 5, 6])) renderScene(4, false, true);
+    } catch (error) {
+      showSceneStatus(
+        "La alianza ha sido restaurada. No pudimos cargar la siguiente escena.",
+        () => void revealPostStory()
+      );
+      console.error(error);
+    }
+  }
+
+  intro.classList.remove("hidden");
+  fragments.replaceChildren();
+  celebration.classList.add("hidden");
+  celebration.replaceChildren();
+  form.onsubmit = null;
+  hideChallenge();
+  hideRewards();
+  showSceneStatus("Buscando los fragmentos...");
 
   form.onsubmit = async event => {
-
     event.preventDefault();
-
-    if (!isCurrent() || button.disabled) return;
-
+    if (!isCurrent() || button.disabled || !complete || solved) return;
     const word = input.value.trim();
-
     if (!word) return;
 
     button.disabled = true;
     status.textContent = "Escuchando a los guardianes...";
 
     try {
-
       const { data, error } = await db.rpc(
-        "solve_guardian_alliance",
-        { p_word: word }
+        "solve_guardian_alliance", { p_word: word }
       );
-
       if (error) throw error;
-
       if (!isCurrent()) return;
 
       if (data === true) {
-
+        solved = true;
         input.value = "";
-
-        status.textContent =
-          "🐾 Lo sabía... estabas destinada a descubrirlo.";
-
-        showAllianceRestored();
-
+        await revealPostStory();
       } else {
-
-        status.textContent =
-          "Mis patitas creen que aún no es la respuesta...";
-
+        status.textContent = "Mis patitas creen que aún no es la respuesta...";
       }
-
     } catch (error) {
-
-      if (isCurrent()) {
-        status.textContent =
-          "No se pudo restaurar la alianza. Intenta nuevamente.";
-      }
-
+      if (isCurrent()) status.textContent =
+        "No se pudo restaurar la alianza. Intenta nuevamente.";
+      console.error(error);
     } finally {
-
-      if (isCurrent() && !form.classList.contains("hidden")) button.disabled = false;
-
+      if (isCurrent() && !solved && !form.classList.contains("hidden")) {
+        button.disabled = false;
+      }
     }
-
   };
 
+  try {
+    const [inventory, full, restored] = await Promise.all([
+      db.rpc("get_floki_inventory"),
+      db.rpc("has_guardian_fragments"),
+      db.rpc("is_guardian_alliance_solved")
+    ]);
+
+    if (inventory.error) throw inventory.error;
+    if (full.error) throw full.error;
+    if (restored.error) throw restored.error;
+    if (!isCurrent()) return;
+
+    const items = (inventory.data || []).filter(item =>
+      [2, 3, 4, 5, 6].includes(Number(item.item_id))
+    );
+
+    complete = full.data === true;
+    solved = restored.data === true;
+
+    progress.textContent = items.length
+      ? items.length + " de 5 fragmentos recuperados"
+      : "Todavía no has recuperado ningún fragmento.";
+
+    items.forEach(item => {
+      const card = document.createElement("div");
+      card.style.cssText =
+        "padding:18px;min-width:45px;border:1px solid #b99b54;" +
+        "border-radius:12px;background:#253c30;font-size:26px;" +
+        "font-weight:bold;color:#e7c87c;";
+      card.textContent = item.letter;
+      fragments.appendChild(card);
+    });
+
+    if (solved) {
+      if (Number(chapterState?.chosen_chest || 0) > 0 && chapterState?.unlocked) {
+        showFinalRewards();
+      } else {
+        await revealPostStory();
+      }
+    } else if (complete) {
+      intro.classList.add("hidden");
+      if (await fetchStory([1, 2, 3])) renderScene(1);
+    } else {
+      scenePanel.classList.add("hidden");
+      scenePanel.replaceChildren();
+      challengePanel.classList.remove("hidden");
+      status.textContent =
+        "Aún hay secretos esperando ser descubiertos. " +
+        "Cuando encuentres algo, guárdalo en la mochila de Floki.";
+    }
+  } catch (error) {
+    if (isCurrent()) {
+      hideChallenge();
+      showSceneStatus(
+        "No se pudo cargar la alianza.",
+        () => void loadAllianceProgress(chapterState)
+      );
+    }
+    console.error(error);
+  }
 }
+
 async function start() {
 
   if (!currentUser) return;
@@ -4670,11 +4850,11 @@ if (c.chapter === 4) {
   hide("welcome");
 
   document.getElementById("chapterFourStory").textContent =
-    c.description || "Aventurera… ¿recuerdas aquellos fragmentos que te entregaron sin explicación? No fueron simples coincidencias. Ha llegado el momento de descubrir qué esconden aquellas letras.";
+    c.description || "Aventurera… algo está a punto de despertar en nuestro reino. Cuando llegue el momento, mis patitas te ayudarán a descubrir la verdad. — Floki 🐾";
 
   show("chapterFour");
 
-  await loadAllianceProgress();
+  await loadAllianceProgress(c);
 
 }
 
