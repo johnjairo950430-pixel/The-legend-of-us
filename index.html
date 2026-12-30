@@ -4369,7 +4369,32 @@ async function loadAllianceProgress(chapterState = null) {
     heading.tabIndex = -1;
 
     article.append(step, heading);
+const sceneIllustrations = {
+  1: "alianza-olvidada.png",
+  2: "guardianes-secretos.png",
+  4: "alianza-restaurada.png"
+};
 
+if (sceneIllustrations[number]) {
+  const illustration = document.createElement("img");
+
+  illustration.src = sceneIllustrations[number];
+  illustration.alt = "Ilustración de nuestra aventura";
+
+  illustration.style.cssText = `
+    display: block;
+    width: 100%;
+    max-width: 650px;
+    height: auto;
+    margin: 25px auto;
+    border-radius: 14px;
+    border: 1px solid #b99b54;
+    box-sizing: border-box;
+    box-shadow: 0 0 25px rgba(212,175,55,0.18);
+  `;
+
+  article.appendChild(illustration);
+}
     if (number === 1 || number === 4 || number === 6) {
       const image = document.createElement("img");
       image.src = number === 6 ? "bebe-azul.png" : "floki-companero.png";
